@@ -165,7 +165,7 @@ describe('snap', () => {
 });
 
 describe('landscapeOk (phiếu Phase 5b lần 18, mục 26.7)', () => {
-  it('chỉ lưới, 1/3 và nhóm dùng khung ngang', () => {
-    expect(TECHNIQUES.filter(landscapeOk)).toEqual(['grid', 'grid4', 'thirds', 'group']);
+  it('lưới, 1/3, Ở giữa và nhóm dùng khung ngang; Lấp đầy, Góc thấp, Selfie chỉ khung dọc', () => {
+    expect(TECHNIQUES.filter(landscapeOk)).toEqual(['grid', 'grid4', 'thirds', 'center', 'group']);
   });
 });

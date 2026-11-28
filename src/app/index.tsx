@@ -457,6 +457,8 @@ function CameraBody() {
       { ...frame, x: frame.x - preview.x, y: frame.y - preview.y },
       { width: preview.width, height: preview.height },
       technique,
+      // Đọc qua ref: lúc chụp xong so lại cách cầm (xoay máy giữa chừng thì bỏ kết quả).
+      () => ({ hold: holdRef.current, turn: turnRef.current }),
     );
   };
 
@@ -514,7 +516,7 @@ function CameraBody() {
       turn: turnRef.current,
     };
   });
-  // Cách cầm máy (phiếu Phase 5b lần 17, 18). Cầm ngang: Lưới, 1/3, Nhóm (camera sau) dùng khung
+  // Cách cầm máy (phiếu Phase 5b lần 17, 18). Cầm ngang: `landscapeOk` (camera sau) dùng khung
   // ngang, vẽ trong `Turned`; bố cục khác (và lộn ngược) báo "Cầm máy dọc", tạm dừng hướng dẫn.
   // Ảnh lưu và thước cân bằng theo cách cầm với mọi bố cục.
   const hold = useHold();
@@ -524,11 +526,13 @@ function CameraBody() {
   const sidewaysRef = useRef(sideways);
   const turnRef = useRef(turn);
   const holdTurnRef = useRef(holdTurn);
+  const holdRef = useRef(hold);
   useEffect(() => {
     sidewaysRef.current = sideways;
     turnRef.current = turn;
     holdTurnRef.current = holdTurn;
-  }, [sideways, turn, holdTurn]);
+    holdRef.current = hold;
+  }, [sideways, turn, holdTurn, hold]);
   const countdownRef = useRef<number | null>(null);
   useEffect(() => {
     countdownRef.current = countdown;

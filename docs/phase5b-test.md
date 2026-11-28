@@ -843,3 +843,37 @@ Chạy lại `npx expo start -c`, **tắt hẳn Expo Go rồi mở lại**. Came
 ### 27.7 Góp ý
 
 -
+
+### 27.8 Trả lời lần 19 (Claude)
+
+- Đạt hết trên cả hai máy. **27.4:** người dùng chốt thước xanh khi lệch, trắng khi thẳng; đã đổi ở lần 20.
+
+## 28. Lần 20 — Màu thước cân bằng, ngưỡng cầm ngang 40°, Ở giữa khung ngang (2026-11-28)
+
+Chạy lại `npx expo start -c`, **tắt hẳn Expo Go rồi mở lại**. Ba thay đổi theo góp ý lần 17–19:
+
+- **Thước cân bằng** (mục 26.1, 27.4): vạch giữa màu xanh của app khi máy còn lệch; lệch dưới 1° thì vạch đổi trắng và rung nhẹ một lần. Cầm ngang thì "thẳng" là đỉnh máy nằm ngang.
+- **Ngưỡng cầm ngang** (mục 25.4): nghiêng quá 60° vẫn là cầm ngang như cũ, nhưng giờ về dưới **40°** (trước đây 30°) là dọc lại, nên không phải dựng máy gần thẳng mới tắt viên "Cầm máy dọc".
+- **Ở giữa có khung ngang** (camera sau): như 1/3 lần 18; bước "cho máy thẳng" đo so với cách cầm.
+
+**Claude đã thử trên máy tính:** `npm run check` đạt (224 test). Cách tính cách cầm quét đủ 360° hai chiều, cả quy ước cảm biến Android và iPhone: đổi sang ngang ở 60,5°, về dọc ở 39,5°; rung tay ±10° quanh ±50° (5000 mẫu) không đổi lần nào. Bước máy thẳng khi cầm ngang có test (trước đây bước này dùng góc thô nên cầm ngang không bao giờ đạt). Mô phỏng Ở giữa trên ảnh thật có mặt nạ người, camera sau, làm theo tay yên: khung ngang 4:3 đạt 83,9% số lần chạy (khung dọc 72,1%), đổi chiều 0 lần (khung dọc 1), Đạt mà mắt đã ra khỏi khung 0,10% (khung dọc 0,26%), trung vị 9 lượt như khung dọc. Đã chạm Kiểm tra bố cục (Góc thấp, Selfie) mà xoay máy trước khi có kết quả thì bỏ kết quả (có test). **Chưa thử được trên điện thoại:** cảm biến thật, màu trắng của thước trên nền sáng, chiều câu nghiêng máy khi cầm ngang.
+
+| # | Thao tác | Kỳ vọng | iPhone | Android | Ghi chú |
+|---|---|---|---|---|---|
+| 28.1 | Lấp đầy khung, nghiêng máy dần sang ngang rồi dựng dần về, cả hai phía | Viên "Cầm máy dọc để dùng bố cục" hiện khi nghiêng quá khoảng 60°, tắt khi về dưới khoảng 40° (không phải về gần dọc như lần 17) | | | |
+| 28.2 | Như 28.1, giữ máy nghiêng chừng 45–55° và rung tay nhẹ | Viên không nhấp nháy: đang hiện thì vẫn hiện, đang tắt thì vẫn tắt | | | |
+| 28.3 | Bật thước cân bằng, cầm dọc, nghiêng nhẹ rồi cân lại cho thẳng | Lệch: vạch giữa màu xanh của app; thẳng: vạch đổi trắng, rung nhẹ một lần; nghiêng ra lại thì về xanh | | | |
+| 28.4 | Như 28.3 khi cầm ngang, cả hai phía | Như 28.3; "thẳng" là lúc đỉnh máy nằm ngang | | | |
+| 28.5 | Như 28.3, hướng máy vào trời hoặc tường trắng | Vạch trắng lúc thẳng vẫn nhìn ra được | | | |
+| 28.6 | Ở giữa, một người, cầm ngang (đỉnh máy sang phải rồi sang trái) | Không hiện viên "Cầm máy dọc"; lưới và trục giữa đứng đúng chiều cảnh, xoay mượt khi đổi cách cầm như 27.1 | | | |
+| 28.7 | Như 28.6, máy hơi nghiêng | Câu "Nghiêng máy sang trái / phải" đúng chiều; làm theo thì bước máy thẳng đạt khi đỉnh máy nằm ngang, sang bước trục giữa | | | |
+| 28.8 | Như 28.6, người lệch một bên | Câu đưa người vào trục giữa đúng chiều cảnh; làm theo thì Đạt | | | |
+| 28.9 | Như 28.6, người quá gần (rộng gần hết khung ngang) | Câu "Lùi ra" thay cho câu dời máy | | | |
+| 28.10 | Ở giữa đang hướng dẫn ở khung dọc thì xoay ngang (và ngược lại) | Hướng dẫn làm lại từ bước đầu theo khung mới, như 26.5 | | | |
+| 28.11 | Ở giữa với camera trước cầm ngang; Ở giữa camera sau cầm lộn ngược | Vẫn viên "Cầm máy dọc để dùng bố cục" | | | |
+| 28.12 | Ở giữa cầm ngang, chụp với khung 3:4, 1:1, 9:16, mở màn xem ảnh vừa chụp và album | Ảnh lưu như 26.9, 26.10 (cảnh đứng, đủ vùng khung); nhận xét sau khi chụp có lớp trục giữa và dòng nhận xét đúng với ảnh | | | |
+| 28.13 | Góc thấp (hoặc Selfie), cầm dọc, chạm Kiểm tra bố cục rồi xoay ngang ngay trước khi có kết quả, sau đó cầm dọc lại | Không hiện kết quả cũ của lần kiểm tra đó; chạm lại thì kiểm tra bình thường | | | |
+
+### 28.14 Góp ý
+
+-

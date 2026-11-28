@@ -51,7 +51,6 @@ export const color = {
   camPanel: 'rgba(16,22,36,0.94)',
   /** Cùng màu nhấn với các màn khác (B2). */
   camAccent: '#8AB4F8',
-  camWarn: '#FACC15',
   /** Đích của hướng dẫn liên tục: đỏ cho nổi trên khung ngắm (phiếu Phase 5b lần 6, 14.4). */
   camTarget: '#FF3B30',
   /** Dải đích (vùng đạt) đỏ mờ; đang đúng chờ xác nhận thì dải màu nhấn. */

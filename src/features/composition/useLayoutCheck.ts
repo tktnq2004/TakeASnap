@@ -10,6 +10,7 @@ import type { CameraView } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Rect } from '@/features/camera/frame';
+import { holdChanged, type HoldState } from '@/features/camera/level';
 import { haptic } from '@/lib/haptics';
 import { compositionUi } from '@/ui/tokens';
 
@@ -61,16 +62,22 @@ export function useLayoutCheck() {
     frame: Rect,
     preview: { width: number; height: number },
     technique: TechniqueId,
+    /** Cách cầm lúc này (đọc lại khi chụp xong). */
+    holdNow: () => HoldState,
   ) => {
     if (busy) return;
     const my = ++token.current;
+    const held = holdNow();
     setBusy(true);
     setResult(null);
     clearHide();
     try {
-      // Không truyền `moved` nên luôn có kết quả.
-      const s = (await snapshot.take(cam, frame, preview))!;
+      // Không truyền `moved` nên luôn có kết quả. Khung ngang: đo trên khung đứng đúng chiều cảnh,
+      // như hướng dẫn liên tục (CheckOverlay vẽ trong `Turned` cùng `turn`).
+      const s = (await snapshot.take(cam, frame, preview, { turn: held.turn }))!;
       if (token.current !== my) return;
+      // Xoay máy trong lúc chụp: ảnh không khớp khung đang thấy, bỏ kết quả.
+      if (holdChanged(held, holdNow())) return;
       if (s.kind === 'none') {
         show({ kind: 'none' });
         return;

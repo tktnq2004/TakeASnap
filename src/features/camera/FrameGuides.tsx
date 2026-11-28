@@ -20,7 +20,7 @@ const LEVEL_RAD = (levelGuide.levelDeg * Math.PI) / 180;
 
 /**
  * Thước cân bằng: vạch ngang giữa khung luôn song song mặt đất (xoay ngược góc nghiêng của máy),
- * đổi sang màu nhấn và rung một lần khi máy lệch dưới 1°. Trọng lực đọc trên UI thread
+ * màu nhấn khi còn lệch, đổi sang trắng và rung một lần khi máy lệch dưới 1°. Trọng lực đọc trên UI thread
  * (`useAnimatedSensor`), không qua state.
  */
 export function LevelGuide({
@@ -57,7 +57,8 @@ export function LevelGuide({
     const usable = levelUsable(g.x, g.y, g.z);
     return {
       opacity: usable ? 1 : 0,
-      backgroundColor: level.get() ? color.camAccent : color.camWarn,
+      // Đang lệch: màu nhấn; thẳng: trắng (góp ý mục 26.1, 27.4, ngược nghĩa thường của màu nhấn).
+      backgroundColor: level.get() ? color.camInk : color.camAccent,
       transform: [{ rotate: `${-rollFrom(deviceRoll(g.x, g.y, IOS), turn)}rad` }],
     };
   });

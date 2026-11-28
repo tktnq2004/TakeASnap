@@ -24,7 +24,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Rect, Turn } from '@/features/camera/frame';
-import { deviceRoll, levelUsable } from '@/features/camera/level';
+import { holdRollDeg } from '@/features/camera/level';
 import { haptic } from '@/lib/haptics';
 import { compositionUi } from '@/ui/tokens';
 
@@ -122,10 +122,10 @@ export function useLiveGuide(getContext: () => GuideContext) {
     [],
   );
 
-  const rollDeg = () => {
+  /** Góc nghiêng so với cách cầm `turn` (cầm ngang: thẳng là đỉnh máy nằm ngang). */
+  const rollDeg = (turn: Turn) => {
     const g = gravity.sensor.get();
-    if (!levelUsable(g.x, g.y, g.z)) return 0;
-    return (deviceRoll(g.x, g.y, IOS) * 180) / Math.PI;
+    return holdRollDeg(g.x, g.y, g.z, IOS, turn);
   };
 
   const loop = async (my: number, plan: GuidePlan) => {
@@ -196,7 +196,7 @@ export function useLiveGuide(getContext: () => GuideContext) {
           const m: Measure = measure(
             plan,
             snap?.features ?? null,
-            rollDeg(),
+            rollDeg(turn),
             c.front,
             lock?.col,
             lock != null && columnUnsure(lock),

@@ -59,7 +59,6 @@ describe('luật không tím (design.md §2.7)', () => {
     color.danger,
     color.camBg,
     color.camAccent,
-    color.camWarn,
     color.camTarget,
   ];
   const all = [...solid, ...poseColors.map((c) => c.value)];

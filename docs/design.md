@@ -78,8 +78,7 @@ export const color = {
   camGlass:    'rgba(255,255,255,0.12)', // cụm nút trên thanh trên, cụm zoom, nút đổi camera
   camScrim:    'rgba(5,7,13,0.55)',      // cột công cụ, nút zoom
   camPanel:    'rgba(16,22,36,0.94)',    // bảng mở thêm công cụ
-  camAccent:   '#8AB4F8', // = accent: viền nút pose, zoom đang dùng, thanh độ hiện, thước đã thẳng
-  camWarn:     '#FACC15', // vạch thước cân bằng khi máy còn lệch
+  camAccent:   '#8AB4F8', // = accent: viền nút pose, zoom đang dùng, thanh độ hiện, vạch thước khi máy còn lệch
   grid:        'rgba(255,255,255,0.35)',
   checkerA:    '#17181B', // nền ô caro sau preview pose (tối)
   checkerB:    '#1D1F23',
@@ -98,6 +97,7 @@ Tương phản (WCAG, đã tính; `tokens.test.ts` kiểm):
 | `camAccent` trên `camBg` | 9.6:1 | trạng thái trên camera |
 
 - Ô màu gần trùng nền thẻ (tương phản dưới 1.6:1, ví dụ màu Đen của pose) có viền `swatchEdge` (`needsEdge` trong `src/ui/contrast.ts`).
+- Ngoại lệ ở thước cân bằng: `camAccent` thường báo "đạt", riêng vạch thước dùng `camAccent` cho "đang lệch"; máy thẳng thì vạch trắng `camInk` (theo yêu cầu người dùng, phiếu Phase 5b mục 26.1, 27.4).
 - Thanh trạng thái máy: chữ sáng ở mọi màn; `app.json` `userInterfaceStyle: "dark"` để hộp thoại và bàn phím của máy cũng tối.
 - Màu không bao giờ đứng một mình để báo trạng thái: xóa luôn có icon thùng rác và chữ "Xóa", flash tự động có chữ "A".
 - Không gradient trong UI. Ngoại lệ là ô chọn màu và thanh hue trong Bảng màu (nội dung, không phải trang trí).
@@ -364,7 +364,7 @@ Khung vẽ cho máy 390×844. Bản vẽ đầy đủ trên canvas thiết kế 
 - **Không còn hàng chọn chế độ** dưới nút chụp (vòng 3).
 - **Thanh trên** (góp ý Phase 4): Đèn flash (huy hiệu "A" khi tự động), Hẹn giờ (huy hiệu số giây), Bố cục (thay nút Lưới; lưới có huy hiệu 3 / 4, §6.15), Thước cân bằng (mặc định bật), Tỉ lệ (chữ `3:4`), nút Mở thêm. Chạm nút trên thanh để đổi nhanh. Cài đặt tách riêng bên phải.
 - **Bảng mở thêm** (chạm nút ⌄): bảng `camPanel` rộng hết màn trừ lề (tối đa 360), bo 24, ngay dưới thanh trên. Hai hàng cao 48 để chọn thẳng giá trị: Đèn flash `[Tắt | Tự động | Bật]`, Hẹn giờ `[Tắt | 3 s | 10 s]` (hàng Bố cục phụ đã bỏ 2026-11-26). Lưới chọn trong bảng Bố cục. **Thả xuống** cao dần từ 0 trong 200 ms `easeIO`, các hàng trượt xuống 12 px và hiện dần; **kéo lên** ngược lại; mũi tên xoay 180° theo. Chạm ra ngoài hoặc nút ⌃ thì thu lên.
-- **Thước cân bằng:** vạch giữa 80×2 màu `camWarn` xoay theo độ nghiêng; lệch dưới 1° thì ba vạch nối thẳng, đổi `camAccent`, rung `selection`.
+- **Thước cân bằng:** vạch giữa 80×2 màu `camAccent` xoay theo độ nghiêng; lệch dưới 1° thì ba vạch nối thẳng, vạch giữa đổi trắng `camInk`, rung `selection` (ra khỏi "thẳng" khi lệch quá 1,5°). Đây là ngoại lệ màu ở §3.1 (người dùng chọn, phiếu Phase 5b mục 26.1, 27.4). Cầm ngang thì "thẳng" là đỉnh máy nằm ngang.
 - **Cột công cụ (`ToolRail`):**
   - Chạm nhanh một nút = bấm nút. Kéo ở **bất kỳ đâu trên cột** (ngón đi quá 10 px) = dời cột; khi đó lượt chạm của nút bị hủy nên thả tay không bấm nhầm.
   - **Thu gọn** (góp ý Phase 4): nút ⌃ ở đầu cột thu cột lại, chỉ còn nút chọn pose; nút ⌄ mở lại. **Mép trên cột đứng yên**: thu gọn thì cột cuộn lên, mở thì xổ xuống (200 ms `easeIO`, các nút phụ mờ dần và trượt 12 px; mũi tên xoay theo). Vị trí lưu là mép trên cột; mở ra mà chạm mép dưới khung thì cột dịch lên vừa đủ. Trạng thái thu gọn được nhớ.

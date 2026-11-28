@@ -1,5 +1,7 @@
 import { J, type PhotoFeatures } from 'composition-critic';
 
+import { holdRollDeg } from '@/features/camera/level';
+
 import {
   type Check,
   columnUnsure,
@@ -73,6 +75,27 @@ describe('measure: tiêu chí theo thứ tự', () => {
       'level',
       'centerAxis',
     ]);
+  });
+
+  it('Ở giữa cầm ngang: bước máy thẳng đo so với cách cầm, đỉnh máy nằm ngang là đạt', () => {
+    const G = 9.81;
+    // Android, đỉnh máy quay sang phải đúng 90°: góc thô 90°.
+    const [x, y, z] = [-G, 0, 0.3];
+    const landscape: PhotoFeatures = { ...person([0.42, 0.2, 0.58, 0.9]), aspect: 4 / 3 };
+    const level = (turn: 0 | 90) =>
+      checks(measure({ main: 'center' }, landscape, holdRollDeg(x, y, z, false, turn), false)).find(
+        (c) => c.id === 'level',
+      )!;
+    expect(level(90).ok).toBe(true);
+    // Dùng góc thô (lỗi cũ) thì bước này không bao giờ đạt.
+    expect(level(0).ok).toBe(false);
+    // Ngang lệch 5°: nhắc xoay máy về.
+    const a = (95 * Math.PI) / 180;
+    const tilt = holdRollDeg(-G * Math.sin(a), G * Math.cos(a), z, false, 90);
+    const c = checks(measure({ main: 'center' }, landscape, tilt, false))[0]!;
+    expect(c.id).toBe('level');
+    expect(c.ok).toBe(false);
+    expect(c.action).toBe('rotateCcw');
   });
 
   it('Ở giữa theo trọng tâm vùng người, không theo mắt hay giữa khung (mục 13.4)', () => {
