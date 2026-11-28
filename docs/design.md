@@ -561,7 +561,7 @@ Chốt 2026-11-18 trên canvas thiết kế, trang "Phase 5 — Trợ lý bố c
 | Lưới 4×4 | Lưới dày hơn, để căn thẳng | 5 |
 | Quy tắc 1/3 | Mắt trên đường 1/3 | 5 |
 | Đặt ở giữa | Người ở trục giữa | 5 |
-| Lấp đầy khung | Người chiếm gần hết khung | 5 (phiếu lần 8) |
+| Lấp đầy khung | Người chiếm gần hết khung | 5 (phiếu lần 8; luật mới phiếu 5b lần 21) |
 | Góc thấp | Kéo dài chân | 5 |
 | Selfie | Máy cao hơn mắt | 5 |
 | Nhóm người | Đầu so le, xếp tam giác | 5 |
@@ -570,6 +570,7 @@ Chốt 2026-11-18 trên canvas thiết kế, trang "Phase 5 — Trợ lý bố c
 - 1/3: lưới 3×3, **không vẽ chấm** (phiếu Phase 5b lần 3, mục 11.5: bỏ chấm xanh ở mọi bố cục; trước đó có vòng đích 34 ở giao điểm trên gần mắt người mẫu và hai vòng nhỏ 14 khi chưa có pose). Giao điểm trên vẫn là điểm dính khi thả pose: mắt cách một giao điểm trên dưới `compositionUi.snapPointRadius` (28) thì dính vào điểm đó; chỉ gần một đường thì không dính. Mắt đã nằm trong vòng đích thì vòng ẩn (với 1/3, đường dẫn, đặt ở giữa), lệch ra thì hiện lại.
 - Giữa: lưới 3×3 thêm trục dọc giữa, không chấm (phiếu Phase 5b lần 13, mục 21.6: chỉ một trục thì khung trống). Đang hướng dẫn thì dải đích đỏ nằm trên trục giữa.
 - Góc thấp, selfie, nhóm: lưới 3×3, gợi ý qua dòng gợi ý.
+- Lấp đầy: lưới 3×3, không có dải đích (ba bước đều là bước "khung": cỡ người, khoảng trên đầu, mép qua khớp; không có đường để đưa người tới). Câu: "Tiến lại gần để người lấp đầy khung" và "Tiến lại gần để mép khung không cắt ngang khớp" (icon `footprints`), "Ngửa máy lên để không cắt đỉnh đầu" (`arrow-up`), "Chúc máy xuống để bớt khoảng trống trên đầu" (`arrow-down`). Viên qua bước: "Đạt: người lấp đầy khung", "Đạt: khoảng trên đầu vừa đủ", "Đạt: mép khung không cắt ngang khớp". Cầm ngang (camera sau) dùng khung ngang như 1/3, Ở giữa, Nhóm (lớp vẽ trong `Turned`, phiếu 5b lần 21). Thẻ học: "Là gì" nói người chiếm gần hết khung, nền còn một ít, thường từ nửa người trở lên, đỉnh đầu sát mép trên, không cắt ngang khớp, đứng lệch cũng được; "Khi nào phá lệ" chỉ sang Đặt ở giữa hoặc Quy tắc 1/3 khi muốn giữ cảnh.
 
 **Gợi ý (A — đích + một dòng).** Dòng gợi ý là viên 38 bo 19 ở đáy khung ngắm, nhưng không bao giờ thấp hơn mép trên cụm zoom (khung 9:16 tràn ra sau hàng nút chụp, đặt ở đáy khung thì bị nút che), nền `camBg` 72%, chữ trắng `label` cỡ 14, mũi tên `camAccent` chỉ hướng dời máy khi có. Chấm trắng 12 (viền tối) là mắt người khi đã có phân tích người, nét đứt trắng nối tới chấm đích. Mỗi lúc một dòng, giữ ổn định 0,5 s mới hiện (business-flow §6.4). **Đạt:** lưới đổi sang `camAccent`, chấm đích thành vòng đặc `camAccent` có dấu tích, viên gợi ý nền `camAccent` chữ `accentInk` "Đạt <kỹ thuật>", rung `haptic.levelReached` một lần; 1,5 s sau viên tự ẩn.
 

@@ -127,7 +127,7 @@ Người dùng gửi một bảng hình 12 nguyên tắc bố cục (Quy tắc 1
 | Hậu cảnh | D2 Vật mọc sau đầu | Mở rộng thẻ thành **Hậu cảnh gọn** (gồm D1 tách người khỏi nền) |
 | Chiều sâu | D5 Tiền cảnh | Mở rộng thẻ thành **Tiền cảnh và chiều sâu** |
 | Điểm nhìn | C2 Góc thấp | Mở rộng thẻ thành **Góc thấp, góc cao** (chụp từ trên cao) |
-| Cắt hình | A6 Lấp đầy khung | **Thêm vào bảng Bố cục** + nhận xét (diện tích / chiều cao người) + khung cắt ôm sát người |
+| Cắt hình | A6 Lấp đầy khung | **Thêm vào bảng Bố cục** + nhận xét (diện tích người; từ phiếu 5b lần 21: vùng người từ 45% khung, đỉnh đầu sát mép trên, không cắt ngang khớp, bỏ nhánh chiều cao) + khung cắt ôm sát người |
 | Cân bằng | — | **Thêm thẻ học**; tự phát hiện cần nhận ra vật khác ngoài người (để sau) |
 | Sự lặp lại | — | **Thêm thẻ học**; tự phát hiện cần dò mẫu lặp (để sau) |
 

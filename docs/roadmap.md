@@ -597,6 +597,7 @@ Không làm (trượt cổng hai lần, người dùng chọn dừng 2026-11-22)
 - [x] Ảnh thác nước người dùng gửi (quay lưng, dang tay): Claude chạy model thật trên 238 khung cắt; tai / mắt khung xương lấy nhầm bàn tay → độ cao mắt theo đầu trên mặt nạ người (composition-critic v0.9.0, `headY`, `faceSeen`); người chụp ảo tới Đạt 177 / 182 lần, không đổi chiều
 - [x] Phiếu lần 7 (Ở giữa): đạt hết. Góp ý 15.7: bỏ bước mắt ở mọi bố cục, chỉ giữ tiêu chí cốt lõi (1/3: cột + không cắt khớp; Ở giữa: máy thẳng + trục giữa; Lấp đầy, Nhóm vốn không có bước mắt); nhận xét sau khi chụp bỏ dòng mắt, khung cắt chỉ căn ngang (composition-critic v0.10.0); thẻ học 1/3, Ở giữa viết lại
 - [ ] Cách hiện đích khi hướng dẫn (góp ý 15.7: chấm, mũi tên nhảy vì chỉ cập nhật ~1 lần / giây): Claude làm trang so sánh 7 cách, đợi người dùng chọn
+- [x] Lấp đầy tách khỏi Ở giữa (góp ý phiếu lần 15, mục 23.8): đo cỡ theo diện tích vùng người 45% (bỏ nhánh cao 70%), khoảng trên đầu (ngửa / chúc máy), mép không cắt ngang khớp (tiến lại gần); không đo chỗ ngang; nhận xét sau khi chụp cùng luật (composition-critic v0.13.0); thẻ học viết lại; Lấp đầy có khung ngang (camera sau). Claude đo tĩnh và mô phỏng (business-flow §6.10); phiếu lần 21 chờ điện thoại
 - [ ] Thử từng bố cục một (rồi Lấp đầy, Nhóm)
 - [ ] Đo thời gian mỗi lượt, độ nóng, pin trên iPhone, Android; phiếu `phase5b-test.md`
 

@@ -1,6 +1,7 @@
-import { J, type PhotoFeatures } from 'composition-critic';
+import { J, type PhotoFeatures, reviewPhoto } from 'composition-critic';
 
 import { holdRollDeg } from '@/features/camera/level';
+import { t } from '@/ui/strings';
 
 import {
   type Check,
@@ -133,6 +134,82 @@ describe('measure: tiêu chí theo thứ tự', () => {
     expect(guideLines(c)).toEqual([{ text: 'Tiến lại gần để người lấp đầy khung', dir: null }]);
   });
 
+  describe('Lấp đầy: cỡ theo diện tích, khoảng trên đầu, không cắt khớp (spec bước C)', () => {
+    /** Một người khung `box`, vùng người chiếm `area` khung (khác diện tích khung người). */
+    const sized = (box: [number, number, number, number], area: number): PhotoFeatures => {
+      const f = person(box);
+      f.people[0]!.area = area;
+      return f;
+    };
+    const fill = (f: PhotoFeatures) => checks(measure({ main: 'fill' }, f, 0, false));
+    const byId = (f: PhotoFeatures, id: string) => fill(f).find((c) => c.id === id)!;
+
+    it('ba bước theo thứ tự: cỡ, đỉnh đầu, cắt khớp; không đo chỗ ngang', () => {
+      expect(fill(sized([0, 0.05, 0.6, 1], 0.45)).map((c) => c.id)).toEqual([
+        'fillSize',
+        'fillHead',
+        'fillJoint',
+      ]);
+      // Người đứng sát mép trái mà đủ to: đạt hết.
+      expect(fill(sized([0, 0.05, 0.6, 1], 0.45)).every((c) => c.ok)).toBe(true);
+    });
+
+    it('người toàn thân cao 0,8 mà vùng người 0,18: chưa đạt cỡ, tiến lại gần', () => {
+      const c = byId(sized([0.38, 0.1, 0.62, 0.9], 0.18), 'fillSize');
+      expect(c.ok).toBe(false);
+      expect(c.action).toBe('closer');
+      expect(guideLines(c)).toEqual([{ text: 'Tiến lại gần để người lấp đầy khung', dir: null }]);
+    });
+
+    it('vùng người 0,45: đạt cỡ', () => {
+      expect(byId(sized([0.1, 0.05, 0.9, 1], 0.45), 'fillSize').ok).toBe(true);
+    });
+
+    it('đỉnh đầu cách mép trên 0,2: chúc máy xuống', () => {
+      const c = byId(sized([0.1, 0.2, 0.9, 1], 0.45), 'fillHead');
+      expect(c.ok).toBe(false);
+      expect(c.action).toBe('tiltDown');
+      expect(c.error).toBeCloseTo(0.1);
+      expect(guideLines(c)).toEqual([
+        { text: 'Chúc máy xuống để bớt khoảng trống trên đầu', dir: 'down' },
+      ]);
+      // Cách mép 0,05: vừa.
+      expect(byId(sized([0.1, 0.05, 0.9, 1], 0.45), 'fillHead').ok).toBe(true);
+    });
+
+    it('đỉnh đầu ra ngoài: ngửa máy lên', () => {
+      const c = byId(sized([0.1, 0, 0.9, 1], 0.6), 'fillHead');
+      expect(c.ok).toBe(false);
+      expect(c.action).toBe('tiltUp');
+      expect(guideLines(c)).toEqual([{ text: 'Ngửa máy lên để không cắt đỉnh đầu', dir: 'up' }]);
+    });
+
+    it('gối ở mép dưới: tiến lại gần, không lùi ra (lùi ra vỡ bước cỡ)', () => {
+      const f = sized([0.1, 0.05, 0.9, 1], 0.45);
+      const joints = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, v: 0 }));
+      joints[J.kneeL] = { x: 0.45, y: 0.93, v: 1 };
+      const c = byId({ ...f, joints }, 'fillJoint');
+      expect(c.ok).toBe(false);
+      expect(c.action).toBe('closer');
+      expect(guideLines(c)).toEqual([
+        { text: 'Tiến lại gần để mép khung không cắt ngang khớp', dir: null },
+      ]);
+      // Mép dưới qua giữa đùi (gối ra ngoài khung): đạt.
+      joints[J.kneeL] = { x: 0.45, y: 1.1, v: 1 };
+      expect(byId({ ...f, joints }, 'fillJoint').ok).toBe(true);
+    });
+
+    it('nhận xét sau khi chụp cùng luật: ảnh toàn thân đứng giữa ra "Người còn nhỏ…"', () => {
+      const full = sized([0.38, 0.1, 0.62, 0.9], 0.18);
+      const first = reviewPhoto('fill', full).notes[0]!;
+      expect(first.ok).toBe(false);
+      expect(t.review.notes[first.id]).toMatch(/^Người còn nhỏ/);
+      // Thừa khoảng trên đầu cũng là một dòng của Lấp đầy.
+      const low = reviewPhoto('fill', sized([0.1, 0.2, 0.9, 1], 0.5)).notes.map((n) => n.id);
+      expect(low).toContain('headroomBig');
+    });
+  });
+
   describe('Lấp đầy: đỉnh đầu theo mắt, không theo đỉnh vùng người', () => {
     /** Người to chạm mép trên; khớp: mắt, vai thấy rõ. */
     const big = (eyeY: number, shoulderW: number | null, eyeGap = 0.04): PhotoFeatures => {
@@ -170,6 +247,51 @@ describe('measure: tiêu chí theo thứ tự', () => {
 
     it('không thấy mắt: theo đỉnh vùng người như trước', () => {
       expect(head(person([0.2, 0, 0.8, 1])).ok).toBe(false);
+    });
+
+    it('vùng người chạm mép: đỉnh đầu đoán phải còn trong khung từ 0,12, không chỉ 0,015', () => {
+      // Đỉnh đầu 0,25 − 0,6 × 0,4 × 0,75 = 0,07: trước đây đạt, chụp cận mất một vai thì đỉnh đầu
+      // đoán thấp hơn thật (mô phỏng tester 2026-11-29: ~6% lần Đạt cắt đỉnh đầu thật).
+      const c = head(big(0.25, 0.4));
+      expect(c.ok).toBe(false);
+      expect(c.action).toBe('tiltUp');
+      expect(c.error).toBeCloseTo(0.12 - 0.07);
+      expect(guideLines(c)).toEqual([{ text: 'Ngửa máy lên để không cắt đỉnh đầu', dir: 'up' }]);
+      // Đỉnh đầu 0,13: đạt.
+      expect(head(big(0.31, 0.4)).ok).toBe(true);
+    });
+
+    it('nhận xét sau khi chụp dùng cùng luật đỉnh đầu với hướng dẫn', () => {
+      for (const eyeY of [0.12, 0.2, 0.25, 0.28, 0.31, 0.4]) {
+        const f = big(eyeY, 0.4);
+        const notes = reviewPhoto('fill', f).notes.map((n) => n.id);
+        // Không còn dòng chung "Đầu chạm mép trên, lùi ra…" cho Lấp đầy.
+        expect(notes).not.toContain('headTouch');
+        expect(notes.includes('fillHeadCut')).toBe(!head(f).ok);
+      }
+      const cut = reviewPhoto('fill', big(0.2, 0.4)).notes.find((n) => n.id === 'fillHeadCut')!;
+      expect(t.review.notes[cut.id]).toBe(
+        'Đỉnh đầu sát mép trên, ngửa máy lên để không cắt đỉnh đầu',
+      );
+      // Bố cục khác giữ dòng chung.
+      expect(reviewPhoto('center', big(0.4, 0.4)).notes.map((n) => n.id)).toContain('headTouch');
+    });
+
+    it('nhận xét sau khi chụp, cắt khớp: tiến lại gần như hướng dẫn, không lùi ra', () => {
+      const f = big(0.4, 0.4);
+      const joints = f.joints!.slice();
+      joints[J.kneeL] = { x: 0.45, y: 0.93, v: 1 };
+      const notes = reviewPhoto('fill', { ...f, joints }).notes;
+      const knee = notes.find((n) => n.id === 'fillCutKnee')!;
+      expect(t.review.notes[knee.id]).toMatch(/tiến lại gần/);
+      expect(notes.map((n) => n.id)).not.toContain('cutKnee');
+      for (const id of ['fillCutKnee', 'fillCutAnkle', 'fillCutElbow', 'fillCutWrist'] as const) {
+        expect(t.review.notes[id]).toMatch(/tiến lại gần/);
+        expect(t.review.notes[id]).not.toMatch(/lùi ra/);
+      }
+      // Hướng dẫn liên tục cũng bảo tiến lại gần ở cùng khung.
+      const live = checks(measure({ main: 'fill' }, { ...f, joints }, 0, false));
+      expect(live.find((c) => c.id === 'fillJoint')!.action).toBe('closer');
     });
   });
 

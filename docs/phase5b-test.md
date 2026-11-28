@@ -877,3 +877,43 @@ Chạy lại `npx expo start -c`, **tắt hẳn Expo Go rồi mở lại**. Ba t
 ### 28.14 Góp ý
 
 -
+
+## 29. Lần 21 — Lấp đầy mới (2026-11-29)
+
+Chạy lại `npx expo start -c`, **tắt hẳn Expo Go rồi mở lại** (**chưa commit**). Camera sau trừ khi dòng ghi khác. Theo góp ý 23.8 (Lấp đầy giống Ở giữa khi chụp trực diện), Lấp đầy giờ **đo cỡ và mép, không đo người đứng đâu ngang khung**; Ở giữa vẫn đo máy thẳng và trục giữa, cỡ nào cũng được. Lấp đầy có ba bước:
+
+- ① **Cỡ:** vùng người chiếm từ 45% khung (bỏ nhánh "cao từ 70% khung", nên người toàn thân đứng giữa không còn Đạt) → "Tiến lại gần để người lấp đầy khung".
+- ② **Khoảng trên đầu:** đỉnh đầu ra ngoài mép trên → "Ngửa máy lên để không cắt đỉnh đầu"; đỉnh đầu cách mép trên quá chừng 1/10 khung → "Chúc máy xuống để bớt khoảng trống trên đầu" (**mới**).
+- ③ **Không cắt khớp:** mép dưới qua gối, cổ chân, mép bên qua khuỷu, cổ tay → "Tiến lại gần để mép khung không cắt ngang khớp" (**mới**; tiến lại gần cho mép vào giữa đùi, không lùi ra vì lùi ra thì người nhỏ lại).
+
+Nhận xét sau khi chụp dùng cùng luật. Lấp đầy có **khung ngang** như 1/3, Ở giữa, Nhóm. **Lưu ý cho dòng 28.1, 28.2 (lần 20, còn chờ bạn):** hai dòng đó dùng Lấp đầy để thấy viên "Cầm máy dọc"; từ lần này Lấp đầy cầm ngang không còn hiện viên, nên thử 28.1, 28.2 bằng **Góc thấp** hoặc **Selfie**.
+
+**Claude đã thử trên máy tính:** `npm run check` đạt (234 test), composition-critic 67 test. Tĩnh, 1977 ảnh một người: ảnh vùng người dưới 25% khung mà vẫn đạt bước cỡ 342 → 0; ảnh đạt cả Ở giữa lẫn mọi bước tĩnh của Lấp đầy 654 → 106. Mô phỏng 1764 ảnh, camera sau, làm theo tay yên (người chụp ảo bước lại gần và giữ người trong khung): khung dọc 7200 lần chạy, Đạt 77,9%, tự dừng 2,5%, câu không đổi chiều, không lần nào "Tiến lại gần" rồi "Lùi ra"; 18,4% dừng vì mô phỏng không ngửa / chúc ra ngoài ảnh gốc được (trên điện thoại không có giới hạn này; bỏ các lần đó thì Đạt 95,4%). Khung ngang 4:3, 4144 lần: Đạt 82,8%, tự dừng 3,3%. Lúc Đạt: người chiếm ít nhất ~46% khung, đỉnh vùng người cách mép trên ≤ 1/10 khung ở mọi lần, mép không qua khớp. **Lỗi tìm được và đã sửa:** chụp cận mất một vai thì đỉnh đầu đoán từ mắt thấp hơn thật, ~6% lần Đạt cắt mất đỉnh đầu (Claude vẽ ra từng khung để xem); giờ đầu chạm mép trên thì đỉnh đầu đoán phải còn trong khung từ 0,12 khung, xem lại 16 khung Đạt mà vùng người chạm mép trên: không khung nào cắt rõ đỉnh đầu người chính, 2 khung sát. Nhận xét sau khi chụp từng nói "Đầu chạm mép trên, lùi ra…" ngay sau khi lúc ngắm báo Đạt, và cắt khớp thì bảo "lùi ra": đã đổi theo cùng luật. **Chưa thử được trên máy tính:** zoom bằng hai ngón (phóng quanh giữa khung nên người đứng lệch bị đẩy ra mép; mô phỏng kiểu này tự dừng 14%), người thật có tóc dài, mũ, tay giơ, quay lưng, và câu có lúc đổi qua lại giữa "Tiến lại gần" và "Ngửa máy lên" (0,5% lần chạy khung dọc, 2,9% khung ngang).
+
+| # | Thao tác | Kỳ vọng | iPhone | Android | Ghi chú |
+|---|---|---|---|---|---|
+| 29.1 | Chọn Lấp đầy, một người **toàn thân đứng giữa khung**, máy thẳng (người cao chừng 3/4 khung) | Lấp đầy: "Tiến lại gần để người lấp đầy khung", **không** Đạt ngay như lần 15. Đổi sang Đặt ở giữa với cùng khung: Đạt | | | |
+| 29.2 | Như 29.1, bước lại gần theo câu (không zoom) | Câu không đổi chiều, không lần nào "Lùi ra"; Đạt khi người chiếm gần hết khung. Ghi lại lúc Đạt mép dưới ở đâu (hông, giữa đùi, gối…) | | | |
+| 29.3 | Người **nửa người, đứng sát mép trái** khung, đủ to, đầu sát mép trên | Lấp đầy: không bảo dời máy sang bên; Đạt. Đổi sang Đặt ở giữa: "Đi/xoay máy qua … để người vào giữa" | | | |
+| 29.4 | Người đứng **lệch một bên** khung, người chụp đứng yên và **zoom bằng hai ngón** theo câu "Tiến lại gần" | Ghi lại: người có bị đẩy ra mép rồi mất khỏi khung không; app tới Đạt hay tự dừng | | | |
+| 29.5 | Tiến lại gần quá, đỉnh đầu ra ngoài mép trên | "Ngửa máy lên để không cắt đỉnh đầu"; ngửa tới khi cả đầu vào khung thì sang bước sau hoặc Đạt | | | |
+| 29.6 | Người đủ to nhưng **khoảng trống trên đầu rộng** (đầu ở chừng 1/4 khung từ trên xuống) | "Chúc máy xuống để bớt khoảng trống trên đầu" (mũi tên xuống); chúc tới khi đầu sát mép trên thì viên "Đạt: khoảng trên đầu vừa đủ" | | | |
+| 29.7 | **Chụp cận mặt, một vai ra ngoài mép bên**, đỉnh đầu sát mép trên | Không Đạt khi đỉnh đầu (tóc) đã bị mép trên cắt; bảo ngửa máy thì ngửa một chút là đạt. Ghi lại ảnh Đạt có cắt tóc / đỉnh đầu không | | | |
+| 29.8 | Người **tóc dài hoặc búi cao**, **đội mũ**, rồi **giơ tay chạm mép trên** (đầu còn trong khung) | Không bảo ngửa máy mãi; giơ tay mà đầu còn trong khung thì vẫn Đạt | | | |
+| 29.9 | Người **quay lưng** (không thấy mặt), đầu chạm mép trên | Vẫn bảo "Ngửa máy lên" (theo đỉnh vùng người); ngửa tới khi đầu vào thì Đạt | | | |
+| 29.10 | Mép dưới **đúng ngang gối** | "Tiến lại gần để mép khung không cắt ngang khớp" (không phải "Lùi ra"); tiến tới khi mép dưới ở giữa đùi thì Đạt. Thử thêm: mép dưới **ở giữa đùi** ngay từ đầu thì không có câu về khớp | | | |
+| 29.11 | Tay chống hông hoặc dang tay, mép bên cắt ngang **khuỷu / cổ tay** | "Tiến lại gần để mép khung không cắt ngang khớp"; ghi lại làm theo có tới Đạt không | | | |
+| 29.12 | Trong lúc làm 29.2–29.11 | Câu không nhảy qua lại nhiều lần giữa "Tiến lại gần" và "Ngửa máy lên"; ghi lại nếu có (cảnh nào) | | | |
+| 29.13 | Hướng dẫn tới Đạt rồi bấm chụp, xem nhận xét sau khi chụp | Có "Người chiếm gần hết khung"; **không** có "Đầu chạm mép trên, lùi ra…", không có dòng thừa khoảng trên đầu, không có dòng bảo lùi ra. Có thể còn dòng khoảng phía nhìn / sát mép (dòng chung, giữ lại) | | | |
+| 29.14 | Chụp người toàn thân đứng giữa như 29.1 (bật Lấp đầy), xem nhận xét | Dòng đầu "Người còn nhỏ, tiến lại gần hoặc zoom vào"; có nút "Xem khung cắt gợi ý" ôm sát người | | | |
+| 29.15 | Chụp với mép dưới ngang gối (như 29.10), xem nhận xét | "Mép dưới gần ngang gối, tiến lại gần để cắt ở giữa đùi" (không có "lùi ra") | | | |
+| 29.16 | Lấp đầy, **cầm ngang** đỉnh máy sang phải rồi sang trái | Không hiện viên "Cầm máy dọc"; lưới đứng đúng chiều cảnh, xoay mượt như 27.1; làm lại 29.1, 29.5, 29.6 trên khung ngang thì câu đúng chiều cảnh và Đạt | | | |
+| 29.17 | Lấp đầy đang hướng dẫn ở khung dọc thì xoay ngang (và ngược lại) | Hướng dẫn làm lại từ bước 1 theo khung mới, như 26.5 | | | |
+| 29.18 | Lấp đầy với camera trước cầm ngang; Lấp đầy camera sau cầm lộn ngược | Vẫn viên "Cầm máy dọc để dùng bố cục" | | | |
+| 29.19 | Lấp đầy cầm dọc, khung **1:1** rồi **9:16** | Hướng dẫn tính theo khung đang thấy: Đạt khi người lấp đầy khung đó; ảnh lưu đúng vùng khung | | | |
+| 29.20 | Lấp đầy cầm ngang, khung **1:1** và **9:16**, chụp, xem ảnh vừa chụp và album | Ảnh lưu như 26.9 (cảnh đứng, đủ vùng khung, 9:16 thành 16:9); nhận xét đúng với ảnh | | | |
+| 29.21 | Thư viện → tab Bố cục → thẻ Lấp đầy khung | "Là gì": người chiếm gần hết khung, nền còn một ít, thường từ nửa người trở lên, đỉnh đầu sát mép trên, không cắt ngang khớp, đứng lệch cũng được; "Khi nào phá lệ": dùng Đặt ở giữa hoặc Quy tắc 1/3 để giữ cảnh | | | |
+
+### 29.22 Góp ý
+
+-

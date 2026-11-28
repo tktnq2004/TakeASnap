@@ -7,7 +7,15 @@
  * gương; đưa / xoay máy qua trái thì người dịch sang phải trên khung, cùng chiều camera sau (phiếu
  * Phase 5b lần 4, mục 12.1.5).
  */
-import { centerOf, type Figure, J, type PhotoFeatures, RULE, visible } from 'composition-critic';
+import {
+  centerOf,
+  type Figure,
+  fillHeadOut,
+  J,
+  type PhotoFeatures,
+  RULE,
+  visible,
+} from 'composition-critic';
 
 import { t } from '@/ui/strings';
 import { compositionUi } from '@/ui/tokens';
@@ -29,6 +37,7 @@ export type CriterionId =
   | 'centerAxis'
   | 'fillSize'
   | 'fillHead'
+  | 'fillJoint'
   | 'groupInFrame'
   | 'groupHead'
   | 'groupCenter'
@@ -248,16 +257,8 @@ function sideCheck(
 
 /** Cắt ngang khớp: mép dưới qua gối / cổ chân, mép trái phải qua khuỷu / cổ tay → lùi ra. */
 /**
- * Đỉnh đầu ra ngoài mép trên bao nhiêu (phần khung), 0 khi không chạm. Đỉnh vùng người chạm mép
- * chưa chắc là đầu: tay giơ lên, mũ, vùng người lan ra nền cũng chạm, và app bảo ngửa máy mãi tới
- * lúc mắt xuống đáy khung (mô phỏng Lấp đầy). Vùng người không cho biết đầu ra ngoài bao xa, nên
- * ngửa máy mà độ lệch đứng yên, app tưởng không làm theo. Thấy mắt thì đoán đỉnh đầu từ mắt (trên
- * mắt `GUIDE.crownShoulder` bề ngang vai, không thấy vai thì `GUIDE.crownEyes` khoảng hai mắt):
- * chỉ đỉnh đầu đoán được chạm mép mới tính, và số này nhỏ dần khi ngửa máy.
- */
-/**
  * Nhóm: đỉnh đầu từng người theo khung xương ra ngoài mép trên bao nhiêu. Thấy đầu: đỉnh trên mắt /
- * tai `crownShoulder` × bề ngang vai; không thấy đầu (đầu đã ra ngoài khung, hoặc quay lưng): đỉnh
+ * tai `RULE.crownShoulder` × bề ngang vai; không thấy đầu (đầu đã ra ngoài khung, hoặc quay lưng): đỉnh
  * trên vai `crownNoHead` × bề ngang vai, vai còn thấp thì coi như đầu vẫn trong khung.
  * Không xét người có vùng người phủ lên mà đỉnh vùng còn trong khung.
  */
@@ -271,29 +272,17 @@ function groupHeadOut(f: PhotoFeatures, figs: readonly Figure[]): number {
       (p) => p.box[0] <= cx && cx <= p.box[2] && p.box[1] >= RULE.headTouch && p.box[1] <= g.top,
     );
     if (inside) continue;
-    const crown = g.top - (g.head ? GUIDE.crownShoulder : GUIDE.crownNoHead) * g.span;
+    const crown = g.top - (g.head ? RULE.crownShoulder : GUIDE.crownNoHead) * g.span;
     out = Math.max(out, RULE.headTouch - crown);
   }
   return out;
 }
 
-function headOut(f: PhotoFeatures, top: number): number {
-  const touch = Math.max(0, RULE.headTouch - top);
-  const j = f.joints;
-  const e = f.eye;
-  if (!touch || !j || !e) return touch;
-  const span = (a: number, b: number) => {
-    const p = j[a];
-    const q = j[b];
-    return visible(p) && visible(q) ? Math.hypot((p!.x - q!.x) * f.aspect, p!.y - q!.y) : 0;
-  };
-  const shoulders = span(J.shoulderL, J.shoulderR);
-  const eyes = span(J.eyeL, J.eyeR);
-  const up = shoulders ? GUIDE.crownShoulder * shoulders : eyes ? GUIDE.crownEyes * eyes : null;
-  return up == null ? touch : Math.max(0, RULE.headTouch - (e.y - Math.max(up, GUIDE.crownMin)));
-}
-
-function jointCut(f: PhotoFeatures): Check {
+/**
+ * Mép khung qua khớp. 1/3: lùi ra cho lấy cả tay chân. Lấp đầy: tiến lại gần cho mép vào giữa đùi,
+ * bắp tay (lùi ra thì vỡ bước cỡ, câu đổi chiều).
+ */
+function jointCut(f: PhotoFeatures, id: CriterionId = 'noJointCut', action: Action = 'back'): Check {
   const j = f.joints;
   let cut = false;
   if (j) {
@@ -312,7 +301,7 @@ function jointCut(f: PhotoFeatures): Check {
       [J.elbowL, J.elbowR, J.wristL, J.wristR].some((i) => at(i, ...bottom));
   }
   // Không đo được độ lệch: 1 khi còn cắt (không tiến bộ thì bị nhắc).
-  return check('noJointCut', cut ? 1 : 0, 0, 'back', { kind: 'frame' });
+  return check(id, cut ? 1 : 0, 0, action, { kind: 'frame' });
 }
 
 /** Gốc mũi tên ngang: ngang mắt, không có mắt thì giữa khung người. */
@@ -329,7 +318,7 @@ function mainChecks(
   colUnsure: boolean,
 ): Check[] {
   const p = f.people[f.main]!;
-  const [, y0, , y1] = p.box;
+  const y0 = p.box[1];
   switch (m) {
     case 'thirds': {
       const c = col ?? thirdsColumn(f);
@@ -355,11 +344,22 @@ function mainChecks(
       return [sideCheck('centerAxis', f, tooWide(f) ? null : centerX(f), 0.5, RULE.centerBand)];
     }
     case 'fill': {
-      const short = Math.min(RULE.fillHeight - (y1 - y0), RULE.fillArea - p.area);
+      // Đo cỡ và mép, không đo chỗ ngang (khác Ở giữa: chỗ ngang + máy thẳng, cỡ nào cũng được).
+      // Cỡ theo diện tích vùng người, bỏ nhánh "cao 70% khung": người toàn thân đứng giữa cao 75%
+      // mà chỉ chiếm ~18% khung, đạt cả Ở giữa lẫn Lấp đầy (spec bước C, 2026-11-28).
+      // Đỉnh đầu theo mắt (composition-critic `fillHeadOut`, nhận xét sau khi chụp dùng cùng hàm):
+      // vùng người chạm mép chỉ đạt khi đỉnh đầu đoán còn trong khung từ `RULE.fillCrown`. Chỉ
+      // `headTouch` thì chụp cận mất một vai, đỉnh đầu đoán thấp hơn thật: ~6% lần Đạt cắt đỉnh đầu
+      // thật (mô phỏng tester 2026-11-29).
+      const out = fillHeadOut(f);
+      // Đỉnh vùng người còn trong khung: khoảng trống trên đầu là từ đỉnh vùng tới mép trên (tay
+      // giơ, mũ thì nhỏ hơn thật, chỉ dễ hơn).
+      const room = out > 0 ? 0 : Math.max(0, y0 - RULE.fillHeadroom);
       return [
-        check('fillSize', Math.max(0, short), 0, 'closer', { kind: 'frame' }),
-        // Đỉnh đầu chạm mép trên: ngửa máy lên để người dịch xuống.
-        check('fillHead', headOut(f, y0), 0, 'tiltUp', { kind: 'frame' }),
+        check('fillSize', Math.max(0, RULE.fillArea - p.area), 0, 'closer', { kind: 'frame' }),
+        // Đỉnh đầu ra ngoài: ngửa máy lên để người dịch xuống; thừa khoảng trên: chúc máy xuống.
+        check('fillHead', out || room, 0, out ? 'tiltUp' : 'tiltDown', { kind: 'frame' }),
+        jointCut(f, 'fillJoint', 'closer'),
       ];
     }
     case 'group': {
@@ -456,18 +456,6 @@ export const GUIDE = {
   leftVotes: 3,
   /** Phần trên của người rộng từ chừng này bề ngang khung: bảo lùi ra (`tooWide`). */
   wideUpper: 0.9,
-  /**
-   * Lấp đầy: đỉnh đầu đoán ở trên mắt chừng này bề ngang vai (`headOut`); trung vị trên 923 ảnh
-   * thấy cả đầu (đỉnh vùng người, có lẫn mũ, tay giơ nên lấy trung vị, không lấy cao hơn).
-   */
-  crownShoulder: 0.6,
-  /** Như trên khi không thấy vai (chụp cận): chừng này khoảng cách hai mắt; trung vị 929 ảnh. */
-  crownEyes: 2.6,
-  /**
-   * Đỉnh đầu ít nhất chừng này (phần khung) trên mắt: mặt nghiêng thì hai mắt gần nhau, đoán đỉnh
-   * đầu thấp quá (mô phỏng: 13 lần Đạt khi mắt đã ở 0,15 khung trên cùng).
-   */
-  crownMin: 0.15,
   /** Nhóm, không thấy đầu: đỉnh đầu trên vai chừng này × bề ngang vai (`groupHeadOut`). */
   crownNoHead: 0.9,
   /** 1/3 chưa thấy hướng nhìn: bước cột cần chừng này lượt đúng liền (thay `confirmTurns`). */
@@ -558,6 +546,7 @@ const ORDER: CriterionId[] = [
   'centerAxis',
   'fillSize',
   'fillHead',
+  'fillJoint',
   'groupInFrame',
   'groupHead',
   'groupCenter',
@@ -777,7 +766,9 @@ export function guideLines(c: Check, front = false): GuideLine[] {
   if (SIDEWAYS.includes(c.id) && (dir === 'left' || dir === 'right')) {
     return [{ text: `${front ? G.turn[dir] : G.move[dir]} ${goalOf(c)}`, dir }];
   }
-  return [{ text: `${G.actions[c.action]} ${G.goals[c.id]}`, dir }];
+  // Lấp đầy, thừa khoảng trên đầu: cùng bước đỉnh đầu nhưng câu khác.
+  const goal = c.id === 'fillHead' && c.action === 'tiltDown' ? G.goals.fillRoom : G.goals[c.id];
+  return [{ text: `${G.actions[c.action]} ${goal}`, dir }];
 }
 
 /** Bước đang làm / số bước (bắt đầu từ 1), null khi tiêu chí đang làm không phải một bước. */
