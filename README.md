@@ -143,7 +143,7 @@ Lưu ý: Expo Go trên App Store chỉ chạy được SDK mới nhất. Khi Exp
 
 ## Quy ước
 
-- Nhánh: rebuild làm trên `rebuild`, chưa merge vào `main`. Bản cũ ở tag `legacy-v0`.
+- Nhánh: làm trên `rebuild`, merge vào `main` theo từng đợt. Bản cũ ở tag `legacy-v0`.
 - Mọi màu, cỡ chữ, khoảng cách, thời gian animation lấy từ `src/ui/tokens.ts` ([design.md §3](docs/design.md#3-token)). Mọi chuỗi giao diện lấy từ `src/ui/strings.ts`, chỉ tiếng Việt.
 - Trong giao diện chỉ gọi là **pose**. "Segment" chỉ xuất hiện trong code ([business-flow.md §2](docs/business-flow.md#2-thuật-ngữ-dùng-thống-nhất-trong-code-ui-và-tài-liệu)).
 - Chỉ dùng thư viện có sẵn trong Expo Go hoặc JS thuần. Quy tắc đầy đủ cho người và agent ở [AGENTS.md](AGENTS.md).
