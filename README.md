@@ -1,5 +1,8 @@
 # SnapShot
 
+> iOS and Android camera app for people who don't know how to pose: turn any photo into a pose to follow on the camera.
+> Solo portfolio project in React Native and Expo. Photos never leave the phone.
+
 App camera chụp theo dáng mẫu. App tách dáng người từ một ảnh, đặt dáng đó lên khung ngắm làm lớp hướng dẫn, rồi chụp người thật theo đúng dáng. Trợ lý bố cục hướng dẫn đặt người ở đâu trong khung và cầm máy góc nào theo các kỹ thuật của nghề ảnh.
 
 > **Tên:** app đổi tên từ **TakeASnap** thành **SnapShot** ở Phase 4. Tên repo và thư mục vẫn là `TakeASnap`; file dữ liệu SQLite giữ tên `takeasnap.db` để không mất pose đã lưu.
@@ -18,9 +21,9 @@ Bản làm lại (rebuild v1) trên nhánh `rebuild`. Bản cũ được tag `le
 | 2 | Camera và overlay pose | Xong |
 | 3 | Thư viện pose, chọn nhiều, cọ sửa viền | Xong (còn thử không có mạng) |
 | 4 | Giao diện chụp ảnh và giao diện chung | Xong |
-| 5 | Trợ lý bố cục | Đã chốt hướng, chưa làm |
-| 5a | Dò đường chân trời và đường dẫn trong ảnh (có cổng quyết định) | Chưa làm |
-| 5b | Tự chọn kỹ thuật bằng model AI tự huấn luyện (có cổng quyết định) | Chưa làm |
+| 5 | Trợ lý bố cục: 6 kỹ thuật có hướng dẫn trên camera, nhận xét sau khi chụp, 19 thẻ học | Xong |
+| 5a | Dò đường chân trời và đường dẫn trong ảnh (có cổng quyết định) | Đã làm, sau đó bỏ khỏi app vì dò chưa đủ chính xác |
+| 5b | Tự chọn kỹ thuật bằng model AI tự huấn luyện (có cổng quyết định) | Không đạt cổng (73,2%, cần 75%), không đưa vào app. Đang thử hướng dẫn liên tục lúc ngắm |
 | 6 | Hoàn thiện portfolio | Chưa làm |
 
 Phase 1–4 đạt trên iPhone 15 Pro Max và Android emulator Pixel_8a. Chi tiết và phiếu kiểm tra ở [docs/roadmap.md](docs/roadmap.md).
