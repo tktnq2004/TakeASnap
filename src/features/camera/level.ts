@@ -6,8 +6,6 @@
  * máy dựng thẳng thì y ≈ −g; Android cho vector hướng LÊN, y ≈ +g. Đổi về quy ước Android trước.
  */
 
-import type { Turn } from './frame';
-
 /**
  * Góc nghiêng của máy quanh trục vuông góc với màn hình, radian. Dương khi đỉnh máy nghiêng sang
  * phải (theo chiều kim đồng hồ). Máy dựng thẳng đứng → 0.
@@ -54,17 +52,6 @@ export function holdOf(rollDeg: number, prev: Hold): Hold {
   // Math.round(−0,4) là −0: trả 0 thật.
   if (q === 0) return 0;
   return (q === -180 ? 180 : q) as Hold;
-}
-
-/** Cách cầm của máy và khung đo đang dùng (`turn`: 0 dọc, ±90 khung ngang). */
-export type HoldState = { hold: Hold; turn: Turn };
-
-/**
- * Cách cầm đổi giữa lúc bắt đầu và lúc xong một lần chụp kiểm tra: ảnh không khớp khung đang thấy
- * (khung dọc ↔ ngang, hoặc đã cầm ngang mà bố cục chỉ dùng khung dọc), bỏ kết quả.
- */
-export function holdChanged(start: HoldState, now: HoldState): boolean {
-  return start.hold !== now.hold || start.turn !== now.turn;
 }
 
 /**

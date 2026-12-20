@@ -51,10 +51,16 @@ export function CompositionHint({
   front,
   maxBottom,
   turn = 0,
+  angles = true,
 }: {
   frame: Rect;
   technique: TechniqueId;
   front: boolean;
+  /**
+   * Gợi ý góc máy (Góc thấp, Selfie). False khi đã có bộ tách người: hướng dẫn liên tục lo góc máy,
+   * viên này chỉ còn sai camera và máy nghiêng (không ra "Đạt" lần thứ hai).
+   */
+  angles?: boolean;
   /** Cầm ngang (vẽ trong `Turned`): máy thẳng là đỉnh máy nằm ngang. */
   turn?: Turn;
   /** Đáy viên gợi ý không xuống dưới chỗ này (mép trên cụm zoom): khung 9:16 tràn ra sau các
@@ -112,7 +118,7 @@ export function CompositionHint({
       if (!levelUsable(g.x, g.y, g.z)) return null;
       const roll = (rollFrom(deviceRoll(g.x, g.y, IOS), turn) * 180) / Math.PI;
       const pitch = cameraPitchDeg(g.x, g.y, g.z, IOS, front);
-      const id = sensorHint(technique, roll, pitch, front, prev.get());
+      const id = sensorHint(technique, roll, pitch, front, prev.get(), angles);
       if (id == null) return null;
       return `${id}:${id === 'level' ? Math.round(roll) : 0}`;
     },
@@ -121,7 +127,7 @@ export function CompositionHint({
       prev.set(key ? (key.split(':')[0] as SensorHintId) : null);
       scheduleOnRN(onCandidate, key);
     },
-    [technique, front, turn],
+    [technique, front, turn, angles],
   );
 
   // Dòng hướng dẫn khi vừa chọn kỹ thuật, ẩn sau `introMs`.
@@ -151,9 +157,9 @@ export function CompositionHint({
     text = id === 'level' ? t.composition.hints.level(Math.abs(roll)) : t.composition.hints[id];
     if (ok) Icon = Check;
     else if (id === 'level') Icon = roll > 0 ? RotateCcw : RotateCw;
-    else if (id === 'lowDown' || id === 'selfieDown') Icon = ArrowDown;
+    else if (id === 'lowDown' || id === 'lowTooUp' || id === 'selfieDown') Icon = ArrowDown;
     else if (id === 'selfieUp') Icon = ArrowUp;
-    else if (id === 'selfieFront') Icon = SwitchCamera;
+    else if (id === 'selfieFront' || id === 'lowBack') Icon = SwitchCamera;
   } else if (intro) {
     text = intro;
   }

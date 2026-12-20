@@ -24,7 +24,6 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Rect, Turn } from '@/features/camera/frame';
-import { holdRollDeg } from '@/features/camera/level';
 import { haptic } from '@/lib/haptics';
 import { compositionUi } from '@/ui/tokens';
 
@@ -41,6 +40,7 @@ import {
   resumeGuide,
   step,
 } from './guidance';
+import { guideTilt } from './sensor';
 import { type Snapshot, useSnapshot } from './useSnapshot';
 
 const IOS = Platform.OS === 'ios';
@@ -122,10 +122,13 @@ export function useLiveGuide(getContext: () => GuideContext) {
     [],
   );
 
-  /** Góc nghiêng so với cách cầm `turn` (cầm ngang: thẳng là đỉnh máy nằm ngang). */
-  const rollDeg = (turn: Turn) => {
+  /**
+   * Góc nghiêng so với cách cầm `turn` (cầm ngang: thẳng là đỉnh máy nằm ngang) và góc ngửa của
+   * camera đang dùng, đọc lúc chụp lặng xong.
+   */
+  const tiltOf = (turn: Turn, front: boolean) => {
     const g = gravity.sensor.get();
-    return holdRollDeg(g.x, g.y, g.z, IOS, turn);
+    return guideTilt(g.x, g.y, g.z, IOS, turn, front);
   };
 
   const loop = async (my: number, plan: GuidePlan) => {
@@ -193,18 +196,26 @@ export function useLiveGuide(getContext: () => GuideContext) {
             };
           }
           if (snap) lock = lockColumn(lock, snap.features, snap.yaw);
+          const tilt = tiltOf(turn, c.front);
           const m: Measure = measure(
             plan,
             snap?.features ?? null,
-            rollDeg(turn),
+            tilt.roll,
             c.front,
             lock?.col,
             lock != null && columnUnsure(lock),
+            tilt.pitch,
           );
+          const before = state;
           const r = step(state, m, Date.now());
           state = r.state;
           if (r.event === 'passed') haptic.levelReached();
-          else if (r.event === 'instruct' && state.memo[state.current!.id]?.reminders === 0) {
+          else if (
+            r.event === 'instruct' &&
+            state.memo[state.current!.id]?.reminders === 0 &&
+            state.returns <= before.returns
+          ) {
+            // Rung khi sang tiêu chí mới, trừ lần quay lại với thao tác ngược (đổi qua lại).
             haptic.select();
           } else if (r.event === 'remind') haptic.remind();
           else if (r.event === 'reached') haptic.levelReached();

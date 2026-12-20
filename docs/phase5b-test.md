@@ -917,3 +917,43 @@ Nhận xét sau khi chụp dùng cùng luật. Lấp đầy có **khung ngang** 
 ### 29.22 Góp ý
 
 -
+
+## 30. Lần 22 — Góc thấp và Selfie có hướng dẫn (2026-11-29)
+
+Chạy lại `npx expo start -c`, **tắt hẳn Expo Go rồi mở lại**. Góc thấp và Selfie giờ có **hướng dẫn liên tục** như các bố cục khác, mỗi bố cục bốn bước:
+
+- **Góc thấp** (camera sau): ① máy thẳng → ② góc ngửa vừa (6–35°) → ③ thấy cả người → ④ chân sát mép dưới.
+- **Selfie** (camera trước): ① máy thẳng → ② máy cao hơn mắt, chúc xuống mặt (6–35°) → ③ không cắt mặt → ④ mặt không quá to.
+
+Chọn Selfie thì app tự đổi sang camera trước; Góc thấp ở camera trước thì nhắc đổi camera. **Kiểm tra một ảnh đã bỏ**: nút cạnh cụm zoom giờ chỉ dừng hoặc chạy lại hướng dẫn, nên **dòng 28.13 không còn áp dụng, bạn bỏ qua dòng đó**.
+
+**Claude đã thử trên máy tính:** `npm run check` đạt (291 test), composition-critic 69 test. Chiều của góc máy trùng với viên cảm biến bạn đã thử, ở mọi góc, cả iPhone và Android, cả hai camera. Mô phỏng trên ảnh thật, làm theo tay yên: Góc thấp 377 ảnh toàn thân, 1270 lần chạy, Đạt 96,3%, không câu nào đổi chiều, không lần nào Đạt mà chân hay đầu bị cắt, tự dừng 3,0%, trung vị 10 lượt; Selfie 858 ảnh cận, 4024 lần chạy, Đạt 98,3%, không đổi chiều, 0,4% lần Đạt cắt đỉnh đầu, trung vị 15 lượt. 1/3, Ở giữa, Lấp đầy, Nhóm cho kết quả y như trước. **Lỗi tìm được và đã sửa:** Góc thấp đổi mãi giữa "Tiến lại gần" và "Lùi ra" không bao giờ dừng (giờ đổi qua lại 2 lần thì đếm 10 s rồi dừng); Selfie có tóc hoặc mũ chạm mép trên thì tự dừng dù bạn đang duỗi tay đúng. **Còn yếu:** Góc thấp mà tay xoay nhanh (12° mỗi lượt) thì chỉ Đạt 69,1%, câu đổi chiều 11,4%; ngửa sẵn 30–35° tới mức mất hẳn bàn chân thì app giờ nói "Ngửa máy ít lại" (trước nói "Lùi ra", lùi mãi không đạt), nhưng xoay tay mạnh thì vẫn có lần tự dừng (dòng 30.8); khung cắt đúng ngang cổ chân thì thỉnh thoảng app tưởng đủ chân (3 / 53 ảnh thật, dòng 30.11). **Chưa thử được trên máy tính:** cảm biến và camera thật, độ cao máy, chân dài ra và mặt méo theo khoảng cách, kính râm, rung, độ nóng.
+
+| # | Thao tác | Kỳ vọng | iPhone | Android | Ghi chú |
+|---|---|---|---|---|---|
+| 30.1 | **Góc thấp, camera sau.** Chọn Góc thấp, máy dựng thẳng, rồi ngửa dần lên | Chưa ngửa: "Hạ máy ngang hông, ngửa lên nhẹ"; ngửa vừa: "Đạt: góc ngửa vừa"; ngửa rất nhiều (quá 35°): "Ngửa máy ít lại một chút". Câu đúng chiều trên cả hai máy | | | |
+| 30.2 | **Selfie, camera trước.** Để máy ngang mặt, giơ cao dần và chúc xuống, rồi chúc thật dốc | Ngang mặt: "Giơ máy cao hơn mắt, chúc xuống mặt"; cao hơn mắt, chúc nhẹ: "Đạt: máy cao hơn mắt"; dốc quá: "Hạ máy xuống một chút". Câu đúng chiều trên cả hai máy | | | |
+| 30.3 | Cả hai bố cục, nghiêng máy sang trái rồi sang phải | Bước 1 nói "Nghiêng máy sang phải / trái cho máy thẳng" đúng chiều; thẳng lại thì sang bước góc máy | | | |
+| 30.4 | Đang camera sau, chọn **Selfie** trong bảng Bố cục | App tự đổi sang camera trước, hình lên xong thì hướng dẫn bắt đầu, không phải chạm gì thêm | | | |
+| 30.5 | Đang camera sau, vào Thư viện → Bố cục → thẻ **Selfie** → Chụp thử; làm lại với thẻ **Góc thấp, góc cao** | Selfie: về Camera, tự đổi sang camera trước, hướng dẫn bắt đầu. Góc thấp: về Camera, giữ camera sau, hướng dẫn bắt đầu | | | |
+| 30.6 | Đang camera trước, chọn **Góc thấp**; chạm nút cạnh cụm zoom; rồi đổi sang camera sau | Viên "Đổi sang camera sau để chụp góc thấp", chạm nút cũng không chạy hướng dẫn; đổi sang camera sau thì viên mất và hướng dẫn tự bắt đầu | | | |
+| 30.7 | Góc thấp, máy **ngang hông**, người đứng thẳng cách 3–4 m, ngửa nhẹ (khoảng 10°), làm theo câu | Tới "Đạt Góc thấp"; ảnh thấy đủ đầu và hai bàn chân. Ghi lại mất khoảng bao nhiêu giây | | | |
+| 30.8 | Như 30.7 nhưng **ngửa sẵn nhiều** (khoảng 25–35°) tới khi mất bàn chân, trên đầu trống nhiều | "Ngửa máy ít lại để thấy cả chân", làm theo thì thấy chân và Đạt. Nếu app nói "Lùi ra" thì ghi lại, và lùi theo có tới Đạt không | | | |
+| 30.9 | **Ngồi xuống**, máy thấp, người đứng gần (khoảng 2 m), bước tiến / lùi bình thường theo câu | Câu "Ngửa máy lên thêm…" hiểu được phải làm gì. Nếu "Tiến lại gần" và "Lùi ra" đổi qua lại thì app tự dừng sau khoảng 10 s; **đang tiến gần tới đích thì không bị dừng** | | | |
+| 30.10 | Xem ảnh lúc **Đạt Góc thấp** ở vài chỗ khác nhau, trong đó có người đứng trên bậc thềm hoặc sân khấu | Bàn chân gần mép dưới khung. Chỉ khi người đứng cao hơn chỗ bạn đứng thì dưới chân mới còn trống nhiều. Ghi lại nếu trống nhiều trên nền phẳng | | | |
+| 30.11 | Góc thấp, **mũi chân sát mép** dưới hoặc mép bên (bước rộng chân, mặc váy dài, đi giày sẫm màu) | Không Đạt khi bàn chân đã bị cắt. Ghi lại ảnh nếu Đạt mà mất bàn chân hoặc mũi chân | | | |
+| 30.12 | Góc thấp, người **giơ tay** chạm mép trên | Chưa Đạt; bảo ngửa máy lên thêm hoặc lùi ra; làm theo thì tay vào khung rồi Đạt | | | |
+| 30.13 | Selfie, **tóc phồng, búi cao hoặc đội mũ** chạm mép trên, duỗi tay xa dần | "Duỗi tay xa hơn để không cắt mặt", vẫn hướng dẫn trong lúc tay đang duỗi (không tự dừng giữa chừng); tóc / mũ vào khung thì Đạt | | | |
+| 30.14 | Selfie, đưa máy **sát mặt** (mặt vẫn đủ trong khung) | "Duỗi tay xa hơn để mặt không méo"; duỗi tay bình thường là đạt, **không phải với quá tầm tay**. Ghi lại mất khoảng bao nhiêu giây | | | |
+| 30.15 | Selfie với **kính râm**, rồi **quay mặt nghiêng**, rồi hai người cùng chụp | Kính râm, quay nhẹ: vẫn hướng dẫn được. Quay hẳn mà không thấy mắt: "Không tìm thấy người", không báo Đạt. Hai người: ghi lại app theo ai | | | |
+| 30.16 | Đang hướng dẫn Góc thấp, rồi Selfie: xoay máy **ngang**, chờ vài giây, cầm dọc lại | Viên "Cầm máy dọc để dùng bố cục", hướng dẫn tạm dừng; cầm dọc lại thì làm tiếp, không bị tính giờ lúc tạm dừng | | | |
+| 30.17 | Cài đặt → xóa bộ tách người. Chọn Góc thấp, rồi Selfie; sau đó chạm nút cạnh cụm zoom và tải | Chưa tải: có lớp kẻ, viên góc máy và "Đạt góc thấp" / "Đạt góc selfie" như trước. Chạm nút: hỏi tải bộ tách người (ghi số MB); tải xong hướng dẫn tự chạy | | | |
+| 30.18 | Đã có bộ tách người, hướng dẫn tới Đạt rồi giữ yên máy | Chỉ một lần "Đạt Góc thấp" / "Đạt Selfie", sau đó không có thêm viên "Đạt góc…"; máy nghiêng thì vẫn nhắc | | | |
+| 30.19 | Để ý **rung** trong lúc làm 30.7–30.14 | Rung nhẹ khi qua bước và khi Đạt, rung nhắc khi đứng yên; không rung liên tục khi hai câu đổi qua lại | | | |
+| 30.20 | Đạt rồi bấm chụp, xem **nhận xét sau khi chụp** của cả hai bố cục | Góc thấp: "Thấy cả bàn chân", không có dòng thừa khoảng trên đầu. Selfie: không có "Mép ảnh cắt mặt". Ghi lại nếu Selfie vừa Đạt mà nhận xét còn bảo "Thừa khoảng trên đầu", "Mặt thấp quá" hoặc "cắt ngang khuỷu tay", và bạn có muốn bỏ các dòng đó không | | | |
+| 30.21 | Để Selfie hướng dẫn liên tục khoảng **1 phút** ở camera trước (chạm nút chạy lại khi dừng) | Máy không nóng rõ rệt, khung ngắm không giật hay nháy mỗi lần kiểm tra | | | |
+| 30.22 | Chạy lại nhanh **1/3, Đặt ở giữa, Lấp đầy, Nhóm** tới Đạt | Như trước, không tự dừng sớm hơn (luật chống đổi qua lại dùng chung cho mọi bố cục) | | | |
+
+### 30.23 Góp ý
+
+-

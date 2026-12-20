@@ -507,6 +507,149 @@ describe('step: luật nhắc và dừng', () => {
     expect(r.event).toBe('reached');
   });
 
+  it('đổi qua lại giữa hai tiêu chí với thao tác ngược: hai vòng thì đếm lùi, rồi dừng (Góc thấp)', () => {
+    // A đạt → B chưa đạt ("Tiến lại gần"); làm theo thì A vỡ ("Lùi ra"); A đạt lại thì B lại chưa đạt…
+    const a = (e: number): Check => ({
+      ...crit('thirdsColumn', e),
+      action: e > 0.05 ? 'back' : null,
+    });
+    const b = (e: number): Check => ({
+      ...crit('noJointCut', e),
+      action: e > 0.05 ? 'closer' : null,
+    });
+    const ab = turn(a(0), b(0.2));
+    const ba = turn(a(0.2), b(0));
+    let r = run(initialGuide(), ab, 0);
+    r = run(r.state, ab, 1000);
+    expect(r.state.current?.id).toBe('noJointCut');
+    let now = 2000;
+    let gaveUp = false;
+    for (let i = 0; i < 40 && !gaveUp; i++) {
+      // Mỗi bên giữ hai lượt (đủ xác nhận) rồi đổi.
+      for (const m of i % 2 ? [ab, ab] : [ba, ba]) {
+        r = run(r.state, m, now);
+        now += 1000;
+        if (r.event === 'gaveUp') gaveUp = true;
+      }
+      if (r.state.returns >= GUIDE.loopReturns) expect(r.state.deadline).not.toBeNull();
+    }
+    expect(gaveUp).toBe(true);
+    // Dừng sau khi đủ số lần quay lại cộng thời gian chờ, không phải ngay.
+    expect(now).toBeGreaterThan(GUIDE.graceMs);
+  });
+
+  describe('luật chống đổi qua lại: không dừng khi đang làm đúng (QA qa-guard.sim.ts)', () => {
+    const c = (id: Check['id'], error: number, action: Check['action']): Check => ({
+      id,
+      ok: error <= 0,
+      error,
+      band: 0,
+      action: error > 0 ? action : null,
+      target: null,
+      at: null,
+    });
+    const lm = (body: number, feet: number): Measure =>
+      turn(c('lowBody', body, 'back'), c('lowFeet', feet, 'closer'));
+    const go = (seq: [number, number][]) => {
+      let st = initialGuide();
+      const events: string[] = [];
+      seq.forEach(([b, f], i) => {
+        const r = step(st, lm(b, f), i * 1500);
+        st = r.state;
+        events.push(r.event ?? '-');
+      });
+      return { st, events };
+    };
+    // Hai vòng "Tiến lại gần" → "Lùi ra" (đủ đếm lùi), rồi bước thấy cả người tiến dần về đích.
+    const loops: [number, number][] = [
+      [0.3, 0.3],
+      [0, 0.3],
+      [0, 0.3],
+      [0.05, 0.3],
+      [0, 0.3],
+      [0, 0.3],
+      [0.05, 0.3],
+    ];
+
+    it('hạn qua khi tiêu chí mới đang đúng: không dừng, tới đích', () => {
+      const { st, events } = go([
+        ...loops,
+        [0.04, 0.3],
+        [0.03, 0.3],
+        [0.02, 0.3],
+        [0.01, 0.3],
+        [0.005, 0.3],
+        [0.002, 0.3],
+        [0, 0.3],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ]);
+      expect(events).not.toContain('gaveUp');
+      expect(st.status).toBe('reached');
+    });
+
+    it('tiến bộ thật ở tiêu chí đang làm bỏ hạn của luật đổi qua lại', () => {
+      let st = initialGuide();
+      let t0 = 0;
+      for (const [b, f] of loops) {
+        st = step(st, lm(b, f), t0).state;
+        t0 += 1500;
+      }
+      expect(st.looped).toBe(true);
+      expect(st.deadline).not.toBeNull();
+      // Lệch giảm hơn PROGRESS_EPS trong một khoảng xét: hết hạn, đếm lại.
+      for (const b of [0.04, 0.02]) {
+        st = step(st, lm(b, 0.3), t0).state;
+        t0 += 1500;
+      }
+      expect(st.looped).toBe(false);
+      expect(st.deadline).toBeNull();
+      expect(st.returns).toBe(0);
+    });
+
+    it('không tiến bộ: vẫn dừng sau thời gian chờ', () => {
+      const seq: [number, number][] = [...loops];
+      for (let i = 0; i < 12; i++) seq.push([0.05, 0.3]);
+      expect(go(seq).events).toContain('gaveUp');
+    });
+  });
+
+  it('đổi qua lại mà thao tác không ngược nhau (Lấp đầy: tiến lại gần, ngửa máy): không đếm lùi', () => {
+    const a = (e: number): Check => ({
+      ...crit('thirdsColumn', e),
+      action: e > 0.05 ? 'tiltUp' : null,
+    });
+    const b = (e: number): Check => ({
+      ...crit('noJointCut', e),
+      action: e > 0.05 ? 'closer' : null,
+    });
+    let r = run(initialGuide(), turn(a(0), b(0.2)), 0);
+    let now = 1000;
+    for (let i = 0; i < 12; i++) {
+      for (const m of i % 2 ? [turn(a(0), b(0.2)), turn(a(0), b(0.2))] : [turn(a(0.2), b(0))]) {
+        r = run(r.state, m, now);
+        now += 1000;
+      }
+    }
+    expect(r.state.returns).toBe(0);
+    expect(r.state.status).toBe('running');
+  });
+
+  it('quay lại tiêu chí trước một lần rồi tới được bước sau: không đếm lùi', () => {
+    const ab = turn(crit('thirdsColumn', 0), crit('noJointCut', 0.2));
+    const ba = turn(crit('thirdsColumn', 0.2), crit('noJointCut', 0.2));
+    let r = run(initialGuide(), ab, 0);
+    r = run(r.state, ab, 1000);
+    r = run(r.state, ba, 2000);
+    expect(r.state.current?.id).toBe('thirdsColumn');
+    expect(r.state.deadline).toBeNull();
+    r = run(r.state, ab, 3000);
+    r = run(r.state, ab, 4000);
+    expect(r.state.current?.id).toBe('noJointCut');
+    expect(r.state.deadline).toBeNull();
+  });
+
   it('mất người một lượt: bỏ qua, giữ nguyên câu', () => {
     let r = run(initialGuide(), fail(0.2), 0);
     const before = r.state.current;

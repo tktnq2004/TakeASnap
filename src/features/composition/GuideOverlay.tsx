@@ -14,6 +14,7 @@ import {
   ArrowUp,
   Check,
   Footprints,
+  Hand,
   type LucideIcon,
   RotateCcw,
   RotateCw,
@@ -50,6 +51,13 @@ const ICONS: Record<Action, LucideIcon> = {
   back: Footprints,
   rotateCw: RotateCw,
   rotateCcw: RotateCcw,
+  lowUp: ArrowDown,
+  pitchLess: ArrowDown,
+  raiseDown: ArrowUp,
+  lower: ArrowDown,
+  reach: Hand,
+  tiltMore: ArrowUp,
+  tiltLess: ArrowDown,
   find: ScanSearch,
 };
 const DIR_ICONS: Record<Dir, LucideIcon> = {

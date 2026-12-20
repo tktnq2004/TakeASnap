@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCameraStore } from '@/features/camera/cameraStore';
 import { LessonDiagram } from '@/features/composition/LessonDiagram';
 import { lessonById } from '@/features/composition/lessons';
+import { requestPick } from '@/features/composition/pick';
 import type { TechniqueId } from '@/features/composition/techniques';
 import { useEdgeSwipeBack } from '@/gestures/useEdgeSwipeBack';
 import { useGoBack } from '@/lib/useGoBack';
@@ -43,6 +44,8 @@ export default function LessonScreen() {
   const tryTechnique = lesson.tryTechnique;
   const tryIt = (k: TechniqueId) => {
     useCameraStore.getState().setTechnique(k);
+    // Camera làm như chọn trong bảng Bố cục (Selfie tự đổi camera trước, rồi hướng dẫn).
+    requestPick(k);
     // Về thẳng Camera: đóng thẻ học và Thư viện.
     router.dismissAll();
   };

@@ -91,20 +91,17 @@ export const t = {
       thirds: 'Đặt người lên cột trái hoặc cột phải',
       center: 'Đưa người vào trục giữa',
       fill: 'Tiến lại gần để người lấp đầy khung',
+      low: 'Hạ máy thấp, ngửa lên để thấy cả người',
+      selfie: 'Giơ máy cao hơn mắt, chúc xuống mặt',
       group: 'Cho các đầu cao thấp khác nhau',
     },
-    /** Nút Kiểm tra bố cục cạnh cụm zoom (Phase 5a, business-flow §6.4). */
+    /** Nút cạnh cụm zoom: dừng / chạy lại hướng dẫn; chưa có bộ tách người thì hỏi tải. */
     check: {
-      button: 'Kiểm tra bố cục',
+      /** Viên hướng dẫn trước lượt đo đầu. */
       running: 'Đang kiểm tra bố cục',
-      ok: (name: string) => `Đạt ${name}`,
-      noPerson: 'Không thấy người, tiến lại gần hoặc zoom vào',
-      failed: 'Chưa kiểm tra được, thử lại',
-      /** Chỉ hiện trong bản dev. */
-      devError: (msg: string) => `Lỗi: ${msg}`,
       needPackTitle: 'Tải bộ tách người',
       needPack: (mb: string) =>
-        `Kiểm tra bố cục cần bộ tách người (${mb} MB), tải một lần rồi dùng không cần mạng.`,
+        `Hướng dẫn bố cục cần bộ tách người (${mb} MB), tải một lần rồi dùng không cần mạng.`,
       download: 'Tải bộ tách người',
       downloadFailed: 'Chưa tải được bộ tách người. Kiểm tra mạng rồi thử lại.',
     },
@@ -124,6 +121,14 @@ export const t = {
         rotateCw: 'Nghiêng máy sang phải',
         rotateCcw: 'Nghiêng máy sang trái',
         find: 'Hướng máy về phía người',
+        // Bước góc máy: câu đã đủ ý, không thêm phần kết quả.
+        lowUp: 'Hạ máy ngang hông, ngửa lên nhẹ',
+        pitchLess: 'Ngửa máy ít lại một chút',
+        raiseDown: 'Giơ máy cao hơn mắt, chúc xuống mặt',
+        lower: 'Hạ máy xuống một chút',
+        reach: 'Duỗi tay xa hơn',
+        tiltMore: 'Ngửa máy lên thêm',
+        tiltLess: 'Ngửa máy ít lại',
       },
       goals: {
         level: 'cho máy thẳng',
@@ -138,6 +143,14 @@ export const t = {
         groupInFrame: 'để cả nhóm vào khung',
         groupHead: 'để không cắt đầu ai',
         groupCenter: 'để nhóm vào giữa',
+        lowBody: 'để thấy cả người',
+        /** Góc thấp, bước thấy cả người khi chỉ chân bị cắt (ngửa máy ít lại). */
+        lowLegs: 'để thấy cả chân',
+        /** Góc thấp, bước thấy cả người khi chỉ đầu bị cắt (ngửa máy lên thêm). */
+        lowHead: 'để không cắt đầu',
+        lowFeet: 'để chân sát mép dưới',
+        selfieFace: 'để không cắt mặt',
+        selfieSize: 'để mặt không méo',
         person: 'để thấy lại người',
       },
       /** Tiêu chí đã đạt / chưa đạt ở viên kết thúc. */
@@ -152,6 +165,13 @@ export const t = {
         groupInFrame: 'cả nhóm trong khung',
         groupHead: 'không cắt đầu ai',
         groupCenter: 'nhóm ở giữa',
+        lowPitch: 'góc ngửa vừa',
+        lowBody: 'thấy cả người',
+        // Có lối ra khi đầu / bàn chân hết chỗ: không nói chắc là chân sát mép dưới.
+        lowFeet: 'chân thấp trong khung',
+        selfiePitch: 'máy cao hơn mắt',
+        selfieFace: 'không cắt mặt',
+        selfieSize: 'mặt không quá to',
         person: 'thấy người',
       },
       /**
@@ -190,6 +210,7 @@ export const t = {
       lowDown: 'Hạ máy ngang hông, ngửa lên nhẹ',
       lowTooUp: 'Ngửa máy ít lại một chút',
       lowOk: 'Đạt góc thấp',
+      lowBack: 'Đổi sang camera sau để chụp góc thấp',
       selfieFront: 'Đổi sang camera trước để selfie',
       selfieUp: 'Giơ máy cao hơn mắt một chút',
       selfieDown: 'Hạ máy xuống một chút',
@@ -279,7 +300,7 @@ export const t = {
         name: 'Góc thấp, góc cao',
         wrong: 'Chụp từ trên xuống, chân ngắn',
         right: 'Máy thấp, chân dài',
-        what: 'Chọn chỗ đứng trước khi chụp. Góc thấp: hạ máy ngang hông, ngửa lên nhẹ, chân trông dài hơn. Góc cao: đứng trên cao nhìn xuống, người nhỏ giữa cảnh rộng.',
+        what: 'Chọn chỗ đứng trước khi chụp. Góc thấp: hạ máy ngang hông, ngửa lên nhẹ, lấy cả người với bàn chân sát mép dưới, chân trông dài hơn. Góc cao: đứng trên cao nhìn xuống, người nhỏ giữa cảnh rộng.',
         when: 'Góc thấp cho ảnh toàn thân, có trời hoặc kiến trúc phía sau. Góc cao cho ảnh trên đồi, cầu thang, ảnh kể về nơi chốn.',
         breakRule: 'Ảnh cận mặt: góc thấp làm cằm và mũi to, góc cao làm người thấp bé.',
       },
@@ -287,7 +308,7 @@ export const t = {
         name: 'Selfie',
         wrong: 'Máy thấp hơn mặt',
         right: 'Máy cao hơn mắt',
-        what: 'Giơ máy cao hơn mắt một chút, nghiêng màn hình xuống mặt, cánh tay duỗi.',
+        what: 'Giơ máy cao hơn mắt một chút, chúc màn hình xuống mặt, duỗi thẳng tay: mép khung không cắt mặt, mặt không quá to (máy gần quá làm mặt méo).',
         when: 'Mọi ảnh selfie bằng camera trước.',
         breakRule: 'Muốn lấy cả cảnh cao phía sau: giơ máy ngang mặt và dùng gậy.',
       },
@@ -496,6 +517,7 @@ export const t = {
       fillSmall: 'Người còn nhỏ, tiến lại gần hoặc zoom vào',
       /** Lấp đầy: cùng luật đỉnh đầu với hướng dẫn liên tục (đoán từ mắt). */
       fillHeadCut: 'Đỉnh đầu sát mép trên, ngửa máy lên để không cắt đỉnh đầu',
+      faceCut: 'Mép ảnh cắt mặt, duỗi tay xa hơn để lấy cả mặt',
       headsStaggered: 'Các đầu cao thấp so le',
       headsLevel: 'Các đầu cùng một độ cao, cho một người ngồi hoặc đứng lên bậc',
       feetIn: 'Thấy cả bàn chân',

@@ -332,8 +332,6 @@ export const compositionUi = {
   /** Bảng Bố cục: dòng, ô hình nhỏ. */
   sheetRow: 52,
   sheetIcon: 40,
-  /** Kiểm tra bố cục (Phase 5a): kết quả hiện chừng này rồi tự ẩn. */
-  checkShowMs: 5000,
   /** Ảnh chụp lặng thu về cạnh dài này trước khi gửi vào WebView; lưới người cạnh dài này. */
   checkSide: 512,
   /**

@@ -9,6 +9,8 @@
  */
 import {
   centerOf,
+  eyeSpan,
+  faceOut,
   type Figure,
   fillHeadOut,
   J,
@@ -23,10 +25,17 @@ import { compositionUi } from '@/ui/tokens';
 import { SENSOR } from './sensor';
 import type { TechniqueId } from './techniques';
 
-/** Bố cục chính có hướng dẫn liên tục (Góc thấp, Selfie chạy theo cảm biến). */
-export type GuidedMain = 'thirds' | 'center' | 'fill' | 'group';
+/** Bố cục chính có hướng dẫn liên tục (mọi bố cục trừ Tắt và hai kiểu Lưới). */
+export type GuidedMain = 'thirds' | 'center' | 'fill' | 'low' | 'selfie' | 'group';
 
-export const GUIDED_MAIN: readonly TechniqueId[] = ['thirds', 'center', 'fill', 'group'];
+export const GUIDED_MAIN: readonly TechniqueId[] = [
+  'thirds',
+  'center',
+  'fill',
+  'low',
+  'selfie',
+  'group',
+];
 export const isGuidedMain = (t: TechniqueId | null): t is GuidedMain =>
   !!t && GUIDED_MAIN.includes(t);
 
@@ -41,6 +50,14 @@ export type CriterionId =
   | 'groupInFrame'
   | 'groupHead'
   | 'groupCenter'
+  /** Góc thấp: góc ngửa của ống kính (cảm biến), thấy cả người, chân sát mép dưới. */
+  | 'lowPitch'
+  | 'lowBody'
+  | 'lowFeet'
+  /** Selfie: góc máy nhìn xuống mặt (cảm biến), không cắt mặt, mặt không quá to. */
+  | 'selfiePitch'
+  | 'selfieFace'
+  | 'selfieSize'
   /** Giả: mất người giữa chừng (không tiến bộ được, nên bị nhắc rồi dừng). */
   | 'person';
 
@@ -53,6 +70,18 @@ export type Action =
   | 'back'
   | 'rotateCw'
   | 'rotateCcw'
+  /** Góc thấp: ống kính chưa ngửa đủ / ngửa quá. */
+  | 'lowUp'
+  | 'pitchLess'
+  /** Selfie: máy chưa nhìn xuống mặt / nhìn xuống dốc quá. */
+  | 'raiseDown'
+  | 'lower'
+  /** Góc thấp: chân còn xa mép dưới / đầu bị cắt mà chân còn chỗ, ngửa máy lên thêm (người dịch xuống). */
+  | 'tiltMore'
+  /** Góc thấp: chân bị cắt mà đầu còn chỗ, ngửa máy ít lại (người dịch lên). */
+  | 'tiltLess'
+  /** Selfie: duỗi tay xa hơn (mặt nhỏ lại). */
+  | 'reach'
   | 'find';
 
 /** Đích sáng trên khung ngắm của tiêu chí đang làm. */
@@ -76,6 +105,8 @@ export type Check = {
   at: { x: number; y: number } | null;
   /** Số lượt đúng liền cần để tính đạt, khác `GUIDE.confirmTurns`. */
   confirm?: number;
+  /** Đã đạt thì lệch tới mức này vẫn giữ là đạt (thay `band × GUIDE.holdBand`). */
+  hold?: number;
 };
 
 /** Một lượt đo: các tiêu chí theo thứ tự, hoặc cảnh không áp được. */
@@ -282,7 +313,11 @@ function groupHeadOut(f: PhotoFeatures, figs: readonly Figure[]): number {
  * Mép khung qua khớp. 1/3: lùi ra cho lấy cả tay chân. Lấp đầy: tiến lại gần cho mép vào giữa đùi,
  * bắp tay (lùi ra thì vỡ bước cỡ, câu đổi chiều).
  */
-function jointCut(f: PhotoFeatures, id: CriterionId = 'noJointCut', action: Action = 'back'): Check {
+function jointCut(
+  f: PhotoFeatures,
+  id: CriterionId = 'noJointCut',
+  action: Action = 'back',
+): Check {
   const j = f.joints;
   let cut = false;
   if (j) {
@@ -316,6 +351,7 @@ function mainChecks(
   front: boolean,
   col: number | undefined,
   colUnsure: boolean,
+  pitch: number,
 ): Check[] {
   const p = f.people[f.main]!;
   const y0 = p.box[1];
@@ -362,6 +398,19 @@ function mainChecks(
         jointCut(f, 'fillJoint', 'closer'),
       ];
     }
+    case 'low':
+      return [lowBody(f, pitch), lowFeet(f, pitch)];
+    case 'selfie': {
+      // Mặt ra ngoài khung (đỉnh đầu, cằm, hai bên đoán từ mắt): cùng luật dòng "mặt bị cắt" của
+      // nhận xét sau khi chụp (composition-critic `faceOut`). `measure` đã bỏ lượt không đo được.
+      const out = faceOut(f) ?? 1;
+      // Khoảng hai mắt theo bề ngang khung: mặt to quá là máy gần quá, mặt méo.
+      const eyes = (eyeSpan(f) ?? 0) / f.aspect;
+      return [
+        check('selfieFace', out, 0, 'reach', { kind: 'frame' }),
+        check('selfieSize', Math.max(0, eyes - GUIDE.selfieEyes), 0, 'reach', { kind: 'frame' }),
+      ];
+    }
     case 'group': {
       // Khung người hụt người nhỏ trong nhóm (gộp vào người gần nhất): thêm bề ngang khung xương.
       const figs = f.figures ?? [];
@@ -386,7 +435,148 @@ function mainChecks(
   }
 }
 
-/** Đo một lượt. Thứ tự: máy thẳng (Ở giữa) → các tiêu chí của bố cục. */
+/** Cổ chân thấp hơn chừng này (phần khung) là bàn chân đã bị cắt: cùng mốc `feetIn` của nhận xét. */
+const ANKLE_IN = RULE.ankleCut[0];
+
+/** Hai chân: cổ chân, gối, gót, mũi chân cùng bên. */
+const LEGS = [
+  [J.ankleL, J.kneeL, J.heelL, J.footL],
+  [J.ankleR, J.kneeR, J.heelR, J.footR],
+] as const;
+
+/**
+ * Cổ chân phải cách mép trái / phải chừng này: `GUIDE.lowSide`; không thấy gót hoặc mũi chân bên đó
+ * thì một bàn chân `GUIDE.lowFoot` (mép bên có thể đã cắt bàn chân mà không biết).
+ */
+const sideMargin = (j: PhotoFeatures['joints'] & object, heel: number, toe: number) =>
+  visible(j[heel]) && visible(j[toe]) ? GUIDE.lowSide : GUIDE.lowFoot;
+
+/**
+ * Góc thấp, thấy cả người: hai cổ chân thấy rõ, cao hơn `ANKLE_IN` và cách hai mép bên
+ * (`sideMargin`); gót / mũi chân thấy rõ không ra ngoài khung; vùng người không chạm mép trên (đầu,
+ * tay giơ trong khung). Không có khung xương thì không bao giờ đạt. Lệch đo liên tục để lùi ra từng
+ * chút vẫn tính là tiến bộ: cổ chân thấy thì theo cổ chân, không thấy thì theo gối (lùi ra gối lên
+ * dần), không thấy cả hai: 1.
+ */
+function lowBody(f: PhotoFeatures, pitch: number): Check {
+  const j = f.joints;
+  if (!j) return check('lowBody', 1, 0, 'back', { kind: 'frame' });
+  // Lệch theo chiều dọc (bàn chân bị mép dưới cắt) và theo mép bên, tách riêng để chọn thao tác.
+  let low = 0;
+  let side = 0;
+  for (const [ankle, knee, heel, toe] of LEGS) {
+    const a = j[ankle];
+    if (visible(a)) {
+      const m = sideMargin(j, heel, toe);
+      side = Math.max(side, m - a!.x, a!.x - (1 - m));
+      low = Math.max(low, a!.y < ANKLE_IN ? 0 : a!.y - ANKLE_IN + 0.001);
+    } else {
+      const k = j[knee];
+      low = Math.max(low, visible(k) ? 0.2 + Math.max(0, k!.y - 0.5) : 1);
+    }
+  }
+  const toes = [J.heelL, J.heelR, J.footL, J.footR].map((i) => j[i]).filter(visible);
+  low = Math.max(low, ...toes.map((q) => q!.y - 1));
+  side = Math.max(side, ...toes.map((q) => Math.max(-q!.x, q!.x - 1)));
+  // Vùng người chạm mép trên: chưa đạt. Lệch theo cỡ khung xương trên khung (nhỏ dần khi lùi ra,
+  // để lùi ra từng chút vẫn tính là tiến bộ; một hằng số thì bị nhắc rồi dừng dù đang làm đúng) và
+  // theo đỉnh đầu đoán từ mắt.
+  const touch = f.people[f.main]!.box[1] <= RULE.headTouch;
+  const ys = j.filter(visible).map((q) => q.y);
+  const tall = ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
+  const head = touch
+    ? Math.max(RULE.headTouch, fillHeadOut(f, GUIDE.lowCrown), GUIDE.lowTouch * tall)
+    : 0;
+  const error = Math.max(low, side, head);
+  // Thao tác theo bố cục dọc (máy ngang hông, đứng xa 3–4 m thì góc ngửa chỉ cỡ 15°: ngửa nhiều hơn
+  // là chân ra ngoài, "Lùi ra" không với tới): chân bị cắt mà đầu còn chỗ thì ngửa máy ít lại (người
+  // dịch lên); đầu bị cắt mà chân còn chỗ thì ngửa máy lên thêm (người dịch xuống); cả hai, hoặc mép
+  // bên, thì lùi ra. Ngửa ít lại / thêm chỉ khi góc ngửa còn chỗ trong bước góc ngửa.
+  let action: Action = 'back';
+  if (!side) {
+    const room = f.people[f.main]!.box[1] - RULE.headTouch;
+    const pts = toes.length ? toes : [J.ankleL, J.ankleR].map((i) => j[i]).filter(visible);
+    const gap = pts.length ? 1 - Math.max(...pts.map((q) => q!.y)) : 0;
+    // Không thấy cổ chân thì `low` là mức phạt, không phải khoảng cách, nên không so với `room` được
+    // (ngửa sẵn 30–35°: lùi mãi chân vẫn ở ngoài). Vùng người chạm mép dưới là chân bị cắt: trên đầu
+    // còn nhiều chỗ thì ngửa ít lại. Không chạm mép dưới (chân bị che, khung xương hụt): lùi ra.
+    // Không biết còn phải ngửa bớt bao nhiêu nên chừa góc cho một lần quá tay (`lowTiltRoom`): mô phỏng
+    // người làm nhanh, chừa `lowTiltLess` thì "Ngửa ít lại" ↔ "Ngửa lên" rồi tự dừng.
+    const hidden = LEGS.some(([ankle]) => !visible(j[ankle]));
+    const cutBelow = f.people[f.main]!.box[3] >= 1 - EDGE;
+    const fits = hidden
+      ? cutBelow && room > GUIDE.lowTiltBlind
+      : room > Math.max(low, GUIDE.lowRoom);
+    if (low && !head && fits) {
+      const spare = hidden ? GUIDE.lowTiltRoom : GUIDE.lowTiltLess;
+      if (pitch >= SENSOR.lowMin + spare) action = 'tiltLess';
+    } else if (head && !low && gap > GUIDE.lowFeetGap) {
+      if (pitch <= SENSOR.lowMax - GUIDE.lowTiltRoom) action = 'tiltMore';
+    }
+  }
+  return check('lowBody', error, 0, action, { kind: 'frame' });
+}
+
+/**
+ * Góc thấp, chân sát mép dưới: điểm thấp nhất của bàn chân (gót, mũi chân, cổ chân thấy rõ) cách
+ * mép dưới tới `GUIDE.lowFeetGap`. Thường là "Tiến lại gần"; bước thấy cả người đứng trước nên tiến
+ * quá tay thì quay lại "Lùi ra". Tiến lại gần bị chặn (đầu hết chỗ phía trên, hoặc cổ chân sát mốc
+ * mép bên `sideMargin`: tiến thêm là cắt đầu / bàn chân trước khi chân xuống tới mép dưới): ngửa máy
+ * lên thêm cho người dịch xuống (không đổi chỗ ngang), trừ khi góc ngửa đã sát `lowMax` thì coi như
+ * đạt. Mô phỏng: bảo tiến lại gần lúc bị chặn là "Tiến lại gần" ↔ "Lùi ra" mãi.
+ */
+function lowFeet(f: PhotoFeatures, pitch: number): Check {
+  const j = f.joints;
+  const frame: Target = { kind: 'frame' };
+  const pts = j
+    ? [J.ankleL, J.ankleR, J.heelL, J.heelR, J.footL, J.footR].map((i) => j[i]).filter(visible)
+    : [];
+  const gap = pts.length ? 1 - Math.max(...pts.map((q) => q!.y)) : 1;
+  const need = Math.max(0, gap - GUIDE.lowFeetGap);
+  if (!need) return check('lowFeet', 0, 0, 'closer', frame);
+  const side = Math.min(
+    1,
+    ...(j ? LEGS : [])
+      .filter(([ankle]) => visible(j![ankle]))
+      .map(([ankle, , heel, toe]) => {
+        const x = j![ankle]!.x;
+        return Math.min(x, 1 - x) - sideMargin(j!, heel, toe);
+      }),
+  );
+  const room = f.people[f.main]!.box[1] - RULE.headTouch;
+  if (side <= GUIDE.lowRoom || room <= Math.max(need, GUIDE.lowRoom)) {
+    if (pitch > SENSOR.lowMax - GUIDE.lowTiltRoom) return check('lowFeet', 0, 0, 'tiltMore', frame);
+    return check('lowFeet', need, 0, 'tiltMore', frame);
+  }
+  return check('lowFeet', need, 0, 'closer', frame);
+}
+
+/**
+ * Góc máy (cảm biến, lúc chụp lặng): lệch ra ngoài khoảng [`min`, `max`] độ. Vào phải vào hẳn trong
+ * khoảng (`enterOf` = 1 như máy thẳng); đã đạt thì ra ngoài tới `SENSOR.hysteresis` vẫn giữ (rung
+ * tay quanh mép khoảng không làm vỡ bước).
+ */
+function pitchCheck(
+  id: CriterionId,
+  pitch: number,
+  min: number,
+  max: number,
+  below: Action,
+  above: Action,
+): Check {
+  const c = check(id, Math.max(0, min - pitch, pitch - max), 0, pitch < min ? below : above, {
+    kind: 'frame',
+  });
+  return { ...c, hold: SENSOR.hysteresis };
+}
+
+/** Bố cục có bước máy thẳng đầu tiên. */
+const LEVEL_FIRST: GuidedMain[] = ['center', 'low', 'selfie'];
+
+/**
+ * Đo một lượt. Thứ tự: máy thẳng (Ở giữa, Góc thấp, Selfie) → góc máy (Góc thấp, Selfie) → các
+ * tiêu chí của bố cục.
+ */
 export function measure(
   plan: GuidePlan,
   f: PhotoFeatures | null,
@@ -396,8 +586,12 @@ export function measure(
   col?: number,
   /** Cột 1/3 chưa theo hướng nhìn (chưa lượt nào thấy người nhìn về đâu). */
   colUnsure = false,
+  /** Góc ngửa của camera đang dùng lúc chụp lặng (`cameraPitchDeg`), độ. */
+  pitchDeg = 0,
 ): Measure {
   if (!f || f.main < 0 || !f.people[f.main]) return { kind: 'noPerson' };
+  // Selfie: không thấy rõ hai mắt thì không đo được mặt; hai lượt liền là "Không tìm thấy người".
+  if (plan.main === 'selfie' && (!f.eye || faceOut(f) == null)) return { kind: 'noPerson' };
   // Một người mà vùng người chạm mép trái / phải: có thể người kia bị mép cắt (vùng người hai
   // người đứng sát dính làm một, mặt và khung xương người bị cắt ở ngoài khung): bảo lùi ra trước
   // (phiếu Phase 5b lần 16, mục 24.2: 26/94 lần báo không thấy nhóm rồi dừng).
@@ -411,13 +605,23 @@ export function measure(
     return { kind: 'noGroup' };
 
   const checks: Check[] = [];
-  if (plan.main === 'center') {
+  if (LEVEL_FIRST.includes(plan.main)) {
     const r = Math.abs(rollDeg);
     checks.push(
       check('level', r, SENSOR.levelIn, rollDeg > 0 ? 'rotateCcw' : 'rotateCw', { kind: 'frame' }),
     );
   }
-  checks.push(...mainChecks(plan.main, f, front, col, colUnsure));
+  if (plan.main === 'low') {
+    checks.push(
+      pitchCheck('lowPitch', pitchDeg, SENSOR.lowMin, SENSOR.lowMax, 'lowUp', 'pitchLess'),
+    );
+  } else if (plan.main === 'selfie') {
+    // Camera trước nhìn xuống là góc âm: trên `selfieMax` là chưa nhìn xuống mặt.
+    checks.push(
+      pitchCheck('selfiePitch', pitchDeg, SENSOR.selfieMin, SENSOR.selfieMax, 'lower', 'raiseDown'),
+    );
+  }
+  checks.push(...mainChecks(plan.main, f, front, col, colUnsure, pitchDeg));
   return { kind: 'checks', checks };
 }
 
@@ -470,6 +674,47 @@ export const GUIDE = {
   enterBand: 0.8,
   /** Mất người / mất đường chừng này lượt liền mới tính là mất (một lượt dò hụt thì bỏ qua). */
   lostTurns: 2,
+  /**
+   * Quay lại tiêu chí đã làm với thao tác ngược (`UNDO`) chừng này lần (hai vòng "Tiến lại gần" →
+   * "Lùi ra") mà không tới bước xa hơn: tính như hết lượt nhắc, còn `graceMs` rồi dừng (`step`).
+   */
+  loopReturns: 2,
+  /**
+   * Góc thấp: điểm thấp nhất của bàn chân cách mép dưới tới chừng này (phần khung) là chân sát mép
+   * dưới (`lowFeet`). Chốt bằng mô phỏng `eval/sim/low.sim.ts`.
+   */
+  lowFeetGap: 0.12,
+  /** Góc thấp: vùng người chạm mép trên, lệch theo đỉnh đầu đoán từ mắt cần cách mép chừng này. */
+  lowCrown: 0.1,
+  /** Góc thấp: cổ chân cách mép trái / phải ít nhất chừng này. */
+  lowSide: 0.04,
+  /** Như trên khi không thấy gót hoặc mũi chân bên đó: chừng một bàn chân (phần bề ngang khung). */
+  lowFoot: 0.1,
+  /**
+   * Góc thấp: góc ngửa còn cách `SENSOR.lowMax` từ chừng này (độ) thì mới bảo ngửa máy lên thêm (để
+   * chừa chỗ cho một lần ngửa quá tay trước khi bước góc ngửa vỡ). Cũng là khoảng trên `SENSOR.lowMin`
+   * để bảo ngửa ít lại khi không thấy cổ chân. Chốt bằng mô phỏng.
+   */
+  lowTiltRoom: 8,
+  /** Góc thấp: góc ngửa cao hơn `SENSOR.lowMin` từ chừng này (độ) thì mới bảo ngửa máy ít lại. */
+  lowTiltLess: 4,
+  /**
+   * Góc thấp, chân ra ngoài mép dưới mà không thấy cổ chân (không biết chân còn cách bao xa): trên đầu
+   * còn trống hơn chừng này (phần khung) mới bảo ngửa máy ít lại. Chốt bằng dựng hình người 1,7 m.
+   */
+  lowTiltBlind: 0.25,
+  /** Góc thấp, vùng người chạm mép trên: lệch = chừng này × chiều cao khung xương trên khung. */
+  lowTouch: 0.25,
+  /**
+   * Góc thấp: đỉnh vùng người cách mép trên (hoặc cổ chân cách mốc `sideMargin`) dưới chừng này thì
+   * không bảo tiến lại gần nữa (`lowFeet`).
+   */
+  lowRoom: 0.05,
+  /**
+   * Selfie: khoảng hai mắt từ chừng này bề ngang khung là mặt to quá (máy gần, mặt méo). Chốt bằng
+   * mô phỏng `eval/sim/selfie.sim.ts`.
+   */
+  selfieEyes: 0.13,
 } as const;
 
 export type GuideState = {
@@ -499,6 +744,15 @@ export type GuideState = {
   missing: 'person' | 'group' | null;
   /** Lượt đầu đã qua (cảnh áp được). */
   started: boolean;
+  /**
+   * Số lần quay lại một tiêu chí đã làm trong lần hướng dẫn này, kể từ lần gần nhất tới được một
+   * bước xa hơn (`furthest`). Đổi qua lại giữa hai tiêu chí là không tiến bộ (`GUIDE.loopReturns`).
+   */
+  returns: number;
+  /** Chỉ số bước xa nhất đã tới (trong `steps`), -1 trước lượt đầu. */
+  furthest: number;
+  /** Hạn hiện tại do luật chống đổi qua lại đặt (tiến bộ thật ở tiêu chí đang làm thì bỏ hạn). */
+  looped: boolean;
 };
 
 export type GuideEvent =
@@ -519,6 +773,9 @@ export const initialGuide = (): GuideState => ({
   lost: 0,
   missing: null,
   started: false,
+  returns: 0,
+  furthest: -1,
+  looped: false,
 });
 
 const MISSING = {
@@ -532,11 +789,36 @@ const MISSING = {
  * xoay nhanh thì quá tay qua lại quanh ngưỡng hẹp, kẹt ở bước máy thẳng).
  */
 function enterOf(id: CriterionId): number {
-  return id === 'level' ? 1 : GUIDE.enterBand;
+  return SENSOR_STEPS.includes(id) ? 1 : GUIDE.enterBand;
 }
+
+/** Bước đọc cảm biến (không rung số giữa các lượt như tiêu chí đo trên ảnh). */
+const SENSOR_STEPS: CriterionId[] = ['level', 'lowPitch', 'selfiePitch'];
 
 /** Nửa bề rộng vùng đạt của tiêu chí chưa đạt (dải đích vẽ trên khung ngắm). */
 export const bandOf = (c: Check) => c.band * enterOf(c.id);
+
+/**
+ * Thao tác làm ngược thao tác kia trên khung ngắm (người chụp làm theo câu này là bỏ công câu trước):
+ * tiến / lùi, ngửa / chúc, sang trái / phải, nghiêng hai chiều; Góc thấp ngửa thêm (chân xuống) với
+ * lùi ra, ngửa ít lại; Selfie giơ máy / hạ máy.
+ */
+const UNDO: Partial<Record<Action, Action[]>> = {
+  closer: ['back'],
+  back: ['closer', 'tiltMore', 'tiltLess'],
+  tiltUp: ['tiltDown'],
+  tiltDown: ['tiltUp'],
+  panLeft: ['panRight'],
+  panRight: ['panLeft'],
+  rotateCw: ['rotateCcw'],
+  rotateCcw: ['rotateCw'],
+  lowUp: ['pitchLess', 'tiltLess'],
+  tiltMore: ['pitchLess', 'back', 'tiltLess'],
+  tiltLess: ['tiltMore', 'lowUp', 'back'],
+  pitchLess: ['lowUp', 'tiltMore'],
+  raiseDown: ['lower'],
+  lower: ['raiseDown'],
+};
 
 /** Thứ tự tiêu chí trong một lượt đo (`measure` luôn đo theo thứ tự này). */
 const ORDER: CriterionId[] = [
@@ -550,6 +832,12 @@ const ORDER: CriterionId[] = [
   'groupInFrame',
   'groupHead',
   'groupCenter',
+  'lowPitch',
+  'lowBody',
+  'lowFeet',
+  'selfiePitch',
+  'selfieFace',
+  'selfieSize',
   'person',
 ];
 
@@ -630,7 +918,9 @@ export function step(
   // Đúng lượt này: trong ngưỡng, hoặc đã đạt trước đó và chưa lệch quá ngưỡng × holdBand.
   const was = new Set(s.passed);
   const good = (c: Check) =>
-    was.has(c.id) ? c.error <= c.band * GUIDE.holdBand : c.ok && c.error <= c.band * enterOf(c.id);
+    was.has(c.id)
+      ? c.error <= (c.hold ?? c.band * GUIDE.holdBand)
+      : c.ok && c.error <= c.band * enterOf(c.id);
   const okRun: GuideState['okRun'] = {};
   for (const c of checks) okRun[c.id] = good(c) ? (s.okRun[c.id] ?? 0) + 1 : 0;
   const confirmed = (c: Check) =>
@@ -667,17 +957,38 @@ export function step(
       [failing.id]: { reminders: prev?.reminders ?? 0, best: failing.error, ref: failing.error },
     };
     const done = (prev?.reminders ?? 0) >= GUIDE.reminders;
-    return {
-      state: {
-        ...base,
-        current: failing,
-        holding,
-        memo,
-        deadline: done ? now + GUIDE.graceMs : null,
-        lastRemindAt: now,
-      },
-      event: fresh ? 'passed' : 'instruct',
+    // Chống đổi qua lại (mô phỏng Góc thấp: "Tiến lại gần" ↔ "Lùi ra" mãi, mỗi lần đổi là câu mới
+    // nên không bao giờ bị nhắc hay hết hạn): quay lại một tiêu chí đã làm với thao tác ngược thao
+    // tác vừa nói thì đếm; tới bước xa hơn thì đếm lại. Đủ `GUIDE.loopReturns` lần là bắt đầu đếm
+    // lùi như hết lượt nhắc, giữ hạn qua các lần đổi. Đổi sang thao tác không ngược (Lấp đầy: tiến
+    // lại gần rồi ngửa máy) không đếm: mô phỏng Lấp đầy vẫn tới đích sau vài vòng như vậy.
+    const at = base.steps.indexOf(failing.id);
+    const ahead = at > s.furthest;
+    const was = s.current?.action;
+    const undo = !!prev && !!was && !!failing.action && UNDO[was]?.includes(failing.action);
+    const returns = ahead ? 0 : undo ? s.returns + 1 : s.returns;
+    const looping = returns >= GUIDE.loopReturns;
+    let deadline = done ? now + GUIDE.graceMs : null;
+    if (looping) {
+      const carried = s.looped ? s.deadline : null;
+      deadline = Math.min(deadline ?? Infinity, carried ?? now + GUIDE.graceMs);
+    }
+    const state: GuideState = {
+      ...base,
+      current: failing,
+      holding,
+      memo,
+      deadline,
+      lastRemindAt: now,
+      returns,
+      furthest: Math.max(s.furthest, at),
+      looped: looping,
     };
+    // Tiêu chí mới đang đúng (đợi xác nhận): không dừng, như khi ở yên một tiêu chí.
+    if (looping && !holding && deadline !== null && now >= deadline) {
+      return { state: { ...state, status: 'gaveUp' }, event: 'gaveUp' };
+    }
+    return { state, event: fresh ? 'passed' : 'instruct' };
   }
 
   // Đang đúng, đợi xác nhận: không nhắc, không hết hạn; khoảng xét tiến bộ tính lại từ đây.
@@ -698,14 +1009,25 @@ export function step(
   let event: GuideEvent = null;
   let lastRemindAt = s.lastRemindAt;
   let deadline = s.deadline;
+  let { looped, returns } = s;
   if (now - s.lastRemindAt >= GUIDE.remindGapMs) {
     lastRemindAt = now;
     if (best < ref - PROGRESS_EPS) {
       memo = { ...memo, [failing.id]: { reminders, best, ref: best } };
+      // Đang tới gần đích (cùng luật tiến bộ của lượt nhắc): bỏ hạn của luật chống đổi qua lại; chỉ
+      // các lần quay lại với thao tác ngược sau này mới đặt lại.
+      if (looped) {
+        deadline = reminders >= GUIDE.reminders ? deadline : null;
+        looped = false;
+        returns = 0;
+      }
     } else if (reminders < GUIDE.reminders) {
       memo = { ...memo, [failing.id]: { reminders: reminders + 1, best, ref: best } };
       event = 'remind';
-      if (reminders + 1 >= GUIDE.reminders) deadline = now + GUIDE.graceMs;
+      // Hạn của luật đổi qua lại đang chạy thì giữ hạn sớm hơn.
+      if (reminders + 1 >= GUIDE.reminders) {
+        deadline = Math.min(deadline ?? Infinity, now + GUIDE.graceMs);
+      }
     }
   }
   if (deadline !== null && now >= deadline) {
@@ -715,7 +1037,7 @@ export function step(
     };
   }
   return {
-    state: { ...base, current: failing, holding, memo, lastRemindAt, deadline },
+    state: { ...base, current: failing, holding, memo, lastRemindAt, deadline, looped, returns },
     event,
   };
 }
@@ -737,19 +1059,24 @@ const ACTION_DIR: Partial<Record<Action, Dir>> = {
   panRight: 'right',
   tiltUp: 'up',
   tiltDown: 'down',
+  tiltMore: 'up',
+  tiltLess: 'down',
 };
 
 /** Đưa người / nhóm sang ngang: xoay máy hay người chụp bước ngang đều được. */
 const SIDEWAYS: CriterionId[] = ['thirdsColumn', 'centerAxis', 'groupCenter'];
 
 /** Kết quả theo tên đường đích (phiếu Phase 5b lần 3, mục 11.5: nói rõ cột trái / phải / trên / dưới). */
-function goalOf(c: Check): string {
+function goalOf(c: Check, id: GoalId): string {
   const tg = c.target;
-  if (c.id === 'centerAxis') return G.to.center;
-  if (c.id === 'groupCenter') return G.to.group;
+  if (id === 'centerAxis') return G.to.center;
+  if (id === 'groupCenter') return G.to.group;
   if (tg?.kind === 'vline') return tg.x < 0.5 ? G.to.left : G.to.right;
-  return G.goals[c.id];
+  return G.goals[id];
 }
+
+/** Bước góc máy: câu của thao tác đã đủ ý, không có phần kết quả. */
+type GoalId = Exclude<CriterionId, 'lowPitch' | 'selfiePitch'>;
 
 /**
  * Viên hướng dẫn: **một dòng**, chỉ bảo người chụp (phiếu Phase 5b lần 3, mục 11.2.1, 11.2.8,
@@ -763,11 +1090,20 @@ export function guideLines(c: Check, front = false): GuideLine[] {
   if (c.id === 'person') return [{ text: G.lost, dir: null }];
   if (!c.action) return [{ text: G.done[c.id], dir: null }];
   const dir = ACTION_DIR[c.action] ?? null;
-  if (SIDEWAYS.includes(c.id) && (dir === 'left' || dir === 'right')) {
-    return [{ text: `${front ? G.turn[dir] : G.move[dir]} ${goalOf(c)}`, dir }];
+  const id = c.id;
+  if (id === 'lowPitch' || id === 'selfiePitch') return [{ text: G.actions[c.action], dir }];
+  if (SIDEWAYS.includes(id) && (dir === 'left' || dir === 'right')) {
+    return [{ text: `${front ? G.turn[dir] : G.move[dir]} ${goalOf(c, id)}`, dir }];
   }
   // Lấp đầy, thừa khoảng trên đầu: cùng bước đỉnh đầu nhưng câu khác.
-  const goal = c.id === 'fillHead' && c.action === 'tiltDown' ? G.goals.fillRoom : G.goals[c.id];
+  const goal =
+    id === 'fillHead' && c.action === 'tiltDown'
+      ? G.goals.fillRoom
+      : id === 'lowBody' && c.action === 'tiltLess'
+        ? G.goals.lowLegs
+        : id === 'lowBody' && c.action === 'tiltMore'
+          ? G.goals.lowHead
+          : G.goals[id];
   return [{ text: `${G.actions[c.action]} ${goal}`, dir }];
 }
 

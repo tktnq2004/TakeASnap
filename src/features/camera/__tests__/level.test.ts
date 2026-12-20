@@ -1,5 +1,5 @@
 import { containSize, hitOverlay } from '../overlayHit';
-import { deviceRoll, holdChanged, holdOf, holdRollDeg, levelUsable, rollFrom } from '../level';
+import { deviceRoll, holdOf, holdRollDeg, levelUsable, rollFrom } from '../level';
 
 const G = 9.81;
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -121,20 +121,5 @@ describe('rollFrom (phiếu Phase 5b lần 18)', () => {
   it('qua mốc ±180 vẫn ra góc nhỏ', () => {
     expect(deg(rollFrom(r(-175), 90))).toBeCloseTo(95);
     expect(deg(rollFrom(r(179), -90))).toBeCloseTo(-91);
-  });
-});
-
-describe('holdChanged: bỏ kết quả Kiểm tra bố cục khi xoay máy giữa chừng', () => {
-  it('cùng cách cầm, cùng khung: giữ kết quả', () => {
-    expect(holdChanged({ hold: 0, turn: 0 }, { hold: 0, turn: 0 })).toBe(false);
-    expect(holdChanged({ hold: 90, turn: 90 }, { hold: 90, turn: 90 })).toBe(false);
-  });
-  it('dọc → ngang (khung vẫn dọc vì bố cục chỉ dùng khung dọc): bỏ', () => {
-    expect(holdChanged({ hold: 0, turn: 0 }, { hold: 90, turn: 0 })).toBe(true);
-    expect(holdChanged({ hold: 0, turn: 0 }, { hold: 180, turn: 0 })).toBe(true);
-  });
-  it('khung ngang đổi chiều hoặc về dọc: bỏ', () => {
-    expect(holdChanged({ hold: 90, turn: 90 }, { hold: -90, turn: -90 })).toBe(true);
-    expect(holdChanged({ hold: 90, turn: 90 }, { hold: 0, turn: 0 })).toBe(true);
   });
 });

@@ -23,8 +23,20 @@ export const TECHNIQUES: readonly TechniqueId[] = [
 export const isTechnique = (v: unknown): v is TechniqueId =>
   typeof v === 'string' && (TECHNIQUES as readonly string[]).includes(v);
 
-/** Kỹ thuật cần camera trước. */
-export const needsFront = (t: TechniqueId) => t === 'selfie';
+/**
+ * Camera đang dùng hợp với kỹ thuật: Selfie cần camera trước, Góc thấp cần camera sau. Sai camera thì
+ * không chạy hướng dẫn, viên gợi ý nhắc đổi camera.
+ */
+export const cameraFits = (t: TechniqueId, front: boolean) =>
+  t === 'selfie' ? front : t === 'low' ? !front : true;
+
+/**
+ * Chọn một bố cục (bảng Bố cục hoặc "Chụp thử" của thẻ học): Selfie trên camera sau thì tự đổi sang
+ * camera trước, hướng dẫn bắt đầu khi đổi xong; còn lại bắt đầu hướng dẫn ngay (sai camera, như Góc
+ * thấp trên camera trước, thì không chạy, viên gợi ý nhắc đổi camera).
+ */
+export const pickAction = (t: TechniqueId, front: boolean): 'switch' | 'guide' =>
+  t === 'selfie' && !front ? 'switch' : 'guide';
 
 /**
  * Bố cục dùng được khung ngang (phiếu Phase 5b lần 18, bước 2; Ở giữa thêm sau lần 19; Lấp đầy thêm

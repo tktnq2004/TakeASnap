@@ -49,8 +49,8 @@ Khi bật một kỹ thuật, app chụp lặng từng ảnh nhỏ lúc máy đ�
 | Đặt ở giữa | Máy thẳng, người ở trục giữa | Được |
 | Lấp đầy khung | Người đủ lớn, khoảng trên đầu vừa đủ, mép khung không cắt ngang khớp | Được |
 | Nhóm người | Cả nhóm trong khung, không cắt đầu ai, nhóm ở giữa | Được |
-| Góc thấp | Góc ngửa của máy, theo cảm biến. Hướng dẫn liên tục đang làm | Chưa |
-| Selfie | Góc máy so với mặt, theo cảm biến. Hướng dẫn liên tục đang làm | Chưa |
+| Góc thấp | Máy thẳng, góc ngửa vừa, thấy cả người, chân thấp trong khung | Chưa |
+| Selfie | Máy thẳng, máy cao hơn mắt, không cắt mặt, mặt không quá to | Chưa |
 
 Cầm ngang chỉ dùng được với camera sau. Lời khuyên đến từ quy tắc nhiếp ảnh viết bằng TypeScript, có unit test; model chỉ tìm người, mắt và khớp. Chi tiết ở [business-flow.md §6](docs/business-flow.md#6-chức-năng-3--trợ-lý-bố-cục).
 
