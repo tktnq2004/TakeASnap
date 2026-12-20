@@ -304,11 +304,12 @@ flowchart TD
 - Khung cắt gợi ý ôm sát người khi người còn nhỏ hoặc thừa khoảng trên đầu; chỉ có dòng đỉnh đầu thì không gợi ý khung cắt (cắt lại không đưa đỉnh đầu đã mất vào ảnh được).
 - Các dòng chung về chiều ngang (khoảng phía nhìn, sát mép trái / phải) giữ nguyên dù Lấp đầy không đo chỗ ngang: là lời khuyên chụp chung. Mô phỏng: 1,7% lần Đạt khung dọc có một dòng như vậy.
 
-**Góc thấp, Selfie** (lần 22, composition-critic v0.14.0):
+**Góc thấp, Selfie** (lần 22, composition-critic v0.15.0):
 
 - Góc thấp: "Thấy cả bàn chân" / "Mất bàn chân, lùi ra hoặc hạ máy để lấy cả chân"; **không** nói "Thừa khoảng trên đầu" (khoảng trống phía trên là chủ ý: trời, kiến trúc).
 - Selfie: "Mắt ở nửa trên ảnh" / "Mặt thấp quá, giơ máy cao hơn mắt", thêm "Mép ảnh cắt mặt, duỗi tay xa hơn để lấy cả mặt" theo cùng luật với bước không cắt mặt của hướng dẫn.
-- **Còn lệch với hướng dẫn:** Selfie không hướng dẫn chỗ đặt mắt (mục 15.7) và không đo khoảng trên đầu, nên Đạt lúc ngắm mà nhận xét vẫn có thể bảo "Thừa khoảng trên đầu", "Mặt thấp quá" hoặc "Mép ảnh cắt ngang khuỷu tay" (tay cầm máy). Mô phỏng ảnh cận: 43% số lần Đạt có ít nhất một dòng chưa đạt (23% thừa khoảng trên đầu, 10% khuỷu tay, 8% mặt thấp); ảnh thử phần lớn không phải selfie thật nên số trên điện thoại có thể khác. Góc thấp: 11%, chủ yếu là khuỷu / cổ tay. Chờ phiếu lần 22 rồi người dùng quyết định có bỏ các dòng này không.
+- Selfie **không** nói "Thừa khoảng trên đầu" và "Mép ảnh cắt ngang khuỷu tay" (người dùng quyết định, 2026-12-21): hướng dẫn không đo khoảng trên đầu, còn khuỷu tay thường là tay cầm máy. Ảnh vừa cắt khuỷu tay vừa cắt cổ tay thì cũng không nói dòng cổ tay.
+- **Còn lệch với hướng dẫn:** Selfie không hướng dẫn chỗ đặt mắt (mục 15.7), nên Đạt lúc ngắm mà nhận xét vẫn có thể bảo "Mặt thấp quá". Mô phỏng ảnh cận (3.954 lần Đạt): 22,5% có ít nhất một dòng chưa đạt, trước khi bỏ hai dòng trên là 43,3% (còn lại 8% mặt thấp, 7% cắt ngang gối, 5% cắt ngang cổ tay); ảnh thử phần lớn không phải selfie thật nên số trên điện thoại có thể khác. Góc thấp: 11%, chủ yếu là khuỷu / cổ tay.
 
 ### 6.6 Thẻ học
 
@@ -426,7 +427,7 @@ Một model nhỏ do dự án tự huấn luyện nhìn khung cảnh và đoán 
 
 - Góc thấp, nếu model **không thấy** khớp vừa ra ngoài khung: Đạt sai 1,8% thay vì 0, đều là bàn chân bị cắt. Chạy luật trên 53 ảnh thật cắt đúng ngang cổ chân: 3 ảnh vẫn qua bước thấy cả người (model kéo khớp vào trong ảnh).
 - Góc thấp, lúc Đạt chân cách mép dưới trung vị 0,085 khung; 17,4% số lần Đạt cách trên 0,2, đều qua lối ra ở bước ④. Mô phỏng dựng theo hình học thật (người 1,7 m đứng trên nền phẳng) không gặp trường hợp này: cách xa nhất 0,12.
-- **Góc thấp ngửa sẵn nhiều, chân ra ngoài hẳn (sửa 2026-12-21):** model không còn thấy cổ chân nên không đo được chân cách bao xa. Khi đó, vùng người chạm mép dưới, trên đầu còn trống hơn 0,25 khung (`GUIDE.lowTiltBlind`) và máy ngửa từ 14° thì nói "Ngửa máy ít lại để thấy cả chân"; không thì "Lùi ra". Dựng theo hình học thật (người 1,7 m, nền phẳng), bắt đầu ngửa 30–35°: tới Đạt 45–56 / 56 lần tùy tay xoay chậm hay nhanh (trước khi sửa 9–20 / 56), không lần nào Đạt sai. Bảng trên đo trước bản sửa này; chạy lại từng cặp trên cùng ảnh, cùng khung đầu thì tay yên không đổi (1230 / 1270), tay nhanh 860 → 862. **Còn yếu:** mỗi lần xoay tới 8° thì bắt đầu ở 35° vẫn có 7 / 20 lần tự dừng.
+- **Góc thấp ngửa sẵn nhiều, chân ra ngoài hẳn (sửa 2026-12-21):** model không còn thấy cổ chân nên không đo được chân cách bao xa. Khi đó, vùng người chạm mép dưới, trên đầu còn trống hơn 0,25 khung (`GUIDE.lowTiltBlind`) và máy ngửa từ 14° thì nói "Ngửa máy ít lại để thấy cả chân"; không thì "Lùi ra". Dựng theo hình học thật (người 1,7 m, nền phẳng), bắt đầu ngửa 30–35°: tới Đạt 45–56 / 56 lần tùy tay xoay chậm hay nhanh (trước khi sửa 9–20 / 56), không lần nào Đạt sai. Bảng trên đo trước bản sửa này; chạy lại từng cặp trên cùng ảnh, cùng khung đầu thì tay yên không đổi (1230 / 1270), tay nhanh 860 → 862. **Còn yếu:** mỗi lần xoay tới 8° thì bắt đầu ở 35° vẫn có 7 / 20 lần tự dừng. Kiểm lại trên 27.523 khung cắt từ ảnh thật, biết hai lỗi nhẹ, chưa sửa: cổ chân bị **mép trái / phải** che mà trên đầu còn trống nhiều thì nói "Ngửa máy ít lại" trước, ngửa bớt tới 14° mới nói "Lùi ra" (1,4% số khung luật này chạy); **váy dài che hết bàn chân** thì "để thấy cả chân" không làm được, bố cục này vẫn không Đạt như trước.
 - Selfie: 15 lượt vì có bốn bước và mô phỏng duỗi tay từng chút; làm nhanh thì 9 lượt. Bộ 23 ảnh selfie: Đạt 99,2%, Đạt sai 0.
 - Mô phỏng trên ảnh phẳng không đo được độ cao máy, phối cảnh chân dài, méo mặt khi máy gần. Thử trên điện thoại ở phiếu lần 22.
 

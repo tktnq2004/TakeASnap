@@ -600,6 +600,7 @@ Không làm (trượt cổng hai lần, người dùng chọn dừng 2026-11-22)
 - [x] Lấp đầy tách khỏi Ở giữa (góp ý phiếu lần 15, mục 23.8): đo cỡ theo diện tích vùng người 45% (bỏ nhánh cao 70%), khoảng trên đầu (ngửa / chúc máy), mép không cắt ngang khớp (tiến lại gần); không đo chỗ ngang; nhận xét sau khi chụp cùng luật (composition-critic v0.13.0); thẻ học viết lại; Lấp đầy có khung ngang (camera sau). Claude đo tĩnh và mô phỏng (business-flow §6.10); phiếu lần 21 chờ điện thoại
 - [x] Góc thấp, Selfie có hướng dẫn liên tục (2026-11-29, phiếu lần 22): máy thẳng → góc máy (cảm biến lúc chụp lặng) → thấy cả người / không cắt mặt → chân thấp trong khung / mặt không quá to; chọn Selfie (bảng Bố cục, Chụp thử) tự đổi camera trước, Góc thấp trên camera trước nhắc đổi camera; luật chống đổi qua lại dùng chung mọi bố cục; nhận xét sau khi chụp thêm dòng mặt bị cắt, Góc thấp bỏ dòng thừa khoảng trên đầu (composition-critic v0.14.0); bỏ kiểm tra một ảnh của Phase 5a. Số đo ở business-flow §6.10
 - [x] Góc thấp: ngửa sẵn nhiều mà chân ra ngoài hẳn thì nói "Ngửa máy ít lại để thấy cả chân" khi trên đầu còn nhiều chỗ (trước đó nói "Lùi ra", ở 30–35° lùi mãi không đạt)
+- [x] Nhận xét Selfie bỏ dòng "Thừa khoảng trên đầu" và "Mép ảnh cắt ngang khuỷu tay" (2026-12-21, composition-critic v0.15.0): số lần Đạt mà còn dòng chưa đạt giảm từ 43% còn 22% trong mô phỏng
 - [ ] Phiếu lần 22 trên điện thoại (Góc thấp, Selfie)
 - [ ] Thử từng bố cục một (rồi Lấp đầy, Nhóm)
 - [ ] Đo thời gian mỗi lượt, độ nóng, pin trên iPhone, Android; phiếu `phase5b-test.md`
