@@ -8,13 +8,7 @@
  *   bấm mới tải (`allowDownload`).
  * - Mỗi lúc một ảnh qua WebView (chung với tạo pose), các yêu cầu xếp hàng.
  */
-import {
-  photoFeatures,
-  type PhotoFeatures,
-  type Review,
-  reviewPhoto,
-  type Scene,
-} from 'composition-critic';
+import { photoFeatures, type PhotoFeatures, type Review, reviewPhoto } from 'composition-critic';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
@@ -25,11 +19,9 @@ import type { SessionPhoto } from '@/features/camera/sessionPhotos';
 import type { TechniqueId } from '@/features/composition/techniques';
 import { analyzeImage, PoseCreateError } from '@/features/pose/createFromImage';
 
-import { sceneFor } from './scene';
-
 export type ReviewEntry =
   | { status: 'running'; stage: PoseProgress['stage'] | 'queued' }
-  | { status: 'done'; features: PhotoFeatures; review: Review; scene: Scene | null }
+  | { status: 'done'; features: PhotoFeatures; review: Review }
   | { status: 'none' }
   | { status: 'error' };
 
@@ -70,10 +62,8 @@ export function usePhotoReview(photo: SessionPhoto | undefined, allowDownload: b
     set(id, { status: 'running', stage: 'queued' });
     chain = chain.then(async () => {
       try {
-        // Đường chân trời: chạy thêm model trời nếu gói trời đã có (không tự tải ở đây).
-        const sky = photo.technique === 'horizon';
         const a = await analyzeImage(
-          (input, onProgress) => segmentForPose(input, onProgress, { sky }),
+          segmentForPose,
           { uri: photo.uri, width: photo.width, height: photo.height },
           (p) => {
             if (p.stage !== 'contour' && p.stage !== 'save')
@@ -90,13 +80,7 @@ export function usePhotoReview(photo: SessionPhoto | undefined, allowDownload: b
           bodies: a.seg.bodies,
           faceEyes: a.seg.faceEyes,
         });
-        const s = sceneFor(a.seg.gray, a.seg.grid, features, a.seg.sky)?.scene ?? null;
-        set(id, {
-          status: 'done',
-          features,
-          review: reviewPhoto(photo.technique, features, s ?? undefined),
-          scene: s,
-        });
+        set(id, { status: 'done', features, review: reviewPhoto(photo.technique, features) });
       } catch (e) {
         set(id, e instanceof PoseCreateError ? { status: 'none' } : { status: 'error' });
       }

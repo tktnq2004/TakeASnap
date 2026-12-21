@@ -177,7 +177,6 @@ Cách `WebViewSegmenter` chạy:
 | Gói | Gồm | Dung lượng | Tải khi |
 |---|---|---|---|
 | `pose` | Multiclass 15.6 MB + FaceLandmarker 3.6 MB + PoseLandmarker full 9.0 MB + MediaPipe wasm 12.9 MB + JS | ~42 MB | Tạo pose lần đầu, hoặc gợi ý bố cục cần phân tích người lần đầu (pose mẫu đã tách sẵn, không cần gói này) |
-| `composition` (Phase 5b) | Model tự chọn kỹ thuật bố cục (TFLite có metadata, tự huấn luyện) | ~5 MB | Dùng "Tự chọn" lần đầu; chạy bằng MediaPipe wasm của gói `pose` |
 
 - Tải từ **CDN gốc** với phiên bản cố định: jsDelivr (MediaPipe), Google Storage (Multiclass, FaceLandmarker, PoseLandmarker). Chưa làm bản sao trên GitHub Releases; nếu CDN gốc gặp sự cố thì thêm sau, chỉ phải đổi URL.
 - Model tự huấn luyện (gói `composition`, Phase 5b) không có CDN gốc: đặt ở **GitHub Releases** của repo, tag cố định (ví dụ `composition-v1`), không commit file model vào repo.
@@ -527,31 +526,30 @@ Không cần huấn luyện model: dò cạnh và đường thẳng bằng thu�
 
 **Xong khi:** chân trời, đường dẫn và vật "mọc" sau đầu tự phát hiện trên iPhone và Android, đạt cổng ở trên (hoặc chỉ phần đạt được đưa vào, phần còn lại giữ bản Phase 5 và ghi rõ vì sao); phiếu `phase5a-test.md` đạt.
 
-### Phase 5b — Tự chọn kỹ thuật bằng model AI riêng (2–3 tuần, có cổng quyết định)
+### Phase 5b — Tự chọn kỹ thuật bằng model AI riêng (2–3 tuần, có cổng quyết định) — vòng 1–2 dừng ở cổng (2026-11-22), mở lại vòng 3
 
 Làm sau Phase 5a. Nghiệp vụ ở [business-flow §6.10](business-flow.md#610-tự-chọn-kỹ-thuật-bằng-model-riêng-phase-5b).
+
+**Chốt khi bắt đầu (2026-11-21, chi tiết ở [phase5b-data.md](phase5b-data.md)):** Claude gán nhãn sẵn ngay trong phiên phát triển (không gọi API), người duyệt ≥ 300 ảnh; huấn luyện toàn bộ trên Windows bằng ImageEmbedder có sẵn của MediaPipe + đặc trưng người + một lớp phân loại nhỏ (không Colab, không Model Maker); bộ nhãn là kỹ thuật nhìn ra từ cảnh (1/3, ở giữa, lấp đầy khung, chân trời, đường dẫn, nhóm, khác), selfie chọn bằng luật camera trước, góc thấp không đoán; nguồn ảnh Open Images V7 (CC BY 2.0) + Wikimedia. Các bước dưới giữ ý, đổi cách làm theo các chốt này.
 
 **Chia việc:** model chỉ làm bài toán **phân loại** (khung cảnh → kỹ thuật hợp); hướng dẫn chỉnh vẫn là quy tắc (§3.6). Không làm model "đầu cuối" (nhìn ảnh → "dời máy sang phải 2 cm"): cần dữ liệu từng cặp ảnh lệch / đúng, nặng và khó giải thích; để sau v1.
 
 **Bước 1 — Dữ liệu (khoảng 1 tuần)**
 
-- [ ] Bộ nhãn: các kỹ thuật có gợi ý ở Phase 5 (1/3, ở giữa, góc thấp, selfie, nhóm) + "khác"; cho phép một ảnh có tới 2 nhãn
-- [ ] Gom 1.500–3.000 ảnh có người: ảnh tự chụp và ảnh có giấy phép cho phép huấn luyện (ghi nguồn từng ảnh); không bao giờ dùng ảnh của người dùng app (BR-16). Xem giấy phép các bộ dữ liệu nghiên cứu (KU-PCP 9 lớp bố cục…) trước khi dùng
-- [ ] Gán nhãn sẵn bằng một model lớn (ví dụ Claude), chạy **một lần trên máy tính lúc phát triển**, không nằm trong app; người duyệt lại ít nhất 300 ảnh để đo độ khớp giữa người và máy
-- [ ] Chia 3 phần: huấn luyện / kiểm tra / **giữ riêng** (≥ 300 ảnh, không bao giờ dùng để huấn luyện); script gom và gán nhãn trong `scripts/`
+- [x] Bộ nhãn (đổi): 1/3, ở giữa, lấp đầy, chân trời, đường dẫn, nhóm + khác, tới 2 nhãn; selfie theo luật camera trước, góc thấp không đoán
+- [x] 2.232 ảnh có nhãn từ Open Images V7 (CC BY 2.0, ghi tác giả từng ảnh): 640 ngẫu nhiên + 892 nhắm đích + 700 chân dung / nhóm (vòng 2). Không dùng ảnh người dùng app
+- [x] Claude gán nhãn trong phiên; người duyệt 2 bộ giữ riêng (300 + 301 ảnh): khớp nhãn chính 84% / 86%
+- [x] Chia huấn luyện / kiểm tra / giữ riêng (`scripts/p5b-split.mts`, `--r2`); `scripts/p5b-collect*.mts`, `p5b-review.mts`
 
 **Bước 2 — Huấn luyện và đánh giá (khoảng 1 tuần)**
 
-- [ ] Transfer learning từ model nhỏ có sẵn (MobileNetV3 / EfficientNet-Lite) bằng MediaPipe Model Maker trên Google Colab (Model Maker không chạy trên Windows); notebook lưu trong repo
-- [ ] Xuất TFLite có metadata (~5 MB), đo trên bộ giữ riêng: độ đúng lựa chọn đầu, độ đúng hai lựa chọn đầu, ma trận nhầm lẫn; chọn ngưỡng tin cậy
-- [ ] Đo trong WebView trên iPhone và Android: thời gian đoán một ảnh, bộ nhớ
+- [x] (Đổi) Vector ảnh MediaPipe ImageEmbedder MobileNetV3 small (4,1 MB) + 19 đặc trưng người, lớp phân loại một lớp ẩn huấn luyện trên Windows (`scripts/p5b-features.mts`, `p5b-train.mts`; phần chạy model dùng chung ở composition-critic `technique.ts`). Thử MobileNetV3 large: không tốt hơn
+- [x] Đo trên bộ giữ riêng: vòng 1 top-1 61,6% / top-2 80,6%; vòng 2 (thêm 700 ảnh, chọn theo độ đúng cân bằng) top-1 59,1% / top-2 80,7%; ma trận nhầm lẫn ở [phase5b-data.md](phase5b-data.md)
+- [ ] ~~Đo trong WebView trên máy~~: không làm vì trượt cổng
 
 **Bước 3 — Tích hợp (khoảng 1 tuần)**
 
-- [ ] Gói `composition` trên GitHub Releases, tải một lần (§3.3), chạy bằng `ImageClassifier` của MediaPipe trong WebView đang có
-- [ ] Dòng "Tự chọn" trong bảng Bố cục: chọn thì chụp lặng một ảnh và đoán (dùng lại đường chụp của nút **Kiểm tra bố cục**, Phase 5a); mỗi lần chạm Kiểm tra bố cục thì đoán lại trên cùng ảnh đó. Không tự đoán lại theo khung cảnh (spike Phase 5 Bước 3: không lấy ảnh liên tục được). Dưới ngưỡng tin cậy thì không đoán; dòng gợi ý ghi kỹ thuật đang dùng + "Đổi"
-- [ ] Nhận xét sau khi chụp: chạy model trên ảnh vừa chụp, gợi ý kỹ thuật hợp hơn nếu khác kỹ thuật đã dùng (không cần camera)
-- [ ] Phiếu `phase5b-test.md`
+Không làm (trượt cổng hai lần, người dùng chọn dừng 2026-11-22): gói `composition`, dòng "Tự chọn", gợi ý kỹ thuật ở nhận xét sau khi chụp, phiếu `phase5b-test.md`.
 
 **Cổng quyết định cuối Bước 2:**
 
@@ -561,6 +559,52 @@ Làm sau Phase 5a. Nghiệp vụ ở [business-flow §6.10](business-flow.md#610
 | Thấp hơn | Không đưa vào app; giữ chọn tay của Phase 5. Ghi thử nghiệm (dữ liệu, kết quả, vì sao chưa đạt) vào case study |
 
 **Xong khi:** dòng Tự chọn chạy trên iPhone và Android, đạt cổng ở trên, phiếu `phase5b-test.md` đạt; hoặc đã ghi rõ vì sao dừng ở cổng.
+
+**Kết quả cổng (2026-11-22): dừng.** Hai vòng đều trượt (top-1 61,6% và 59,1%, top-2 80,6% và 80,7%; cổng 70% / 85%). App giữ chọn tay như Phase 5, không có dòng Tự chọn. Vì sao chưa đạt (ghi cho case study Phase 6, chi tiết ở [phase5b-data.md](phase5b-data.md)):
+- **Nhãn mơ hồ:** 1/3, ở giữa và lấp đầy khó tách chỉ bằng ảnh; người và Claude cũng chỉ khớp 84–86%. Bộ kiểm tra chấm bằng nhãn Claude được ~73–78%, bộ giữ riêng chấm bằng nhãn người còn ~60%.
+- **Ảnh không giống ảnh app:** Open Images nhiều thể thao, sự kiện, đám đông ("Khác" 59% ảnh); thêm 700 ảnh chân dung không nâng được số trên bộ giữ riêng.
+- **Chân trời và đường dẫn** quá ít ảnh để học; hai kỹ thuật này đã có bộ dò riêng ở Phase 5a.
+- Hướng có thể thử sau v1: gộp 1/3 + ở giữa thành "chân dung có cảnh" rồi để luật quyết định; ảnh tự chụp đúng ngữ cảnh app; nhãn từ nhiều người. Công cụ và dữ liệu (`eval/composition/`, không commit) giữ lại.
+
+**Vòng 3 — mở lại (2026-11-22, người dùng chọn):**
+- **Bài toán đổi:** model **gợi ý 2 kỹ thuật** khi bấm Kiểm tra bố cục, người dùng chạm để chọn; không tự đổi kỹ thuật thay người dùng.
+- **Cổng mới:** trên bộ đo, ≥ 75% ảnh có ít nhất một trong hai gợi ý nằm trong nhãn người gán, **và** hơn mốc luật hình học ít nhất 5 điểm (ban đầu đặt 85%; hạ sau khi đo mức hai người gán mù khớp nhau chỉ 82,4%, chốt trước khi chấm model, chi tiết ở [phase5b-data.md](phase5b-data.md)). Thời gian đoán ≤ 300 ms trên máy như cũ.
+- **Dữ liệu:** thêm ảnh người đời thường từ Wikimedia Commons (giấy phép tự do, chụp từ 2000, ghi tác giả) cùng 2.232 ảnh Open Images đã có nhãn; bộ đo cổng lấy từ ảnh Wikimedia (gần ảnh app hơn Open Images).
+- **Nhãn:** gán thử chung 40 ảnh rồi viết lại định nghĩa kèm ảnh mẫu (tách "không chắc" khỏi "Khác"); người dùng **gán mù** bộ đo cổng (trang không hiện nhãn Claude, tránh bị kéo theo); Claude gán bộ huấn luyện theo định nghĩa mới.
+- Đổi từng thứ một, luôn báo kèm các mốc so sánh.
+- [x] Gom ảnh Wikimedia (796 ảnh, 538 có người)
+- [x] Gán thử chung 40 ảnh, viết lại định nghĩa nhãn (v2)
+- [x] Người dùng gán mù bộ đo cổng (300 ảnh, 213 ảnh tính cổng); mốc: hằng số 44%, luật 67%, model vòng 2 70%, người thứ hai 82%
+- [x] Mốc so sánh, huấn luyện gợi ý 2 kỹ thuật, đo cổng: **73,2%, không đạt** (cổng 75%; luật 67,1%, người thứ hai 82,4%)
+
+**Triển khai thử nghiệm (người dùng quyết định 2026-11-23, dù trượt cổng 1,8 điểm), rồi đổi hướng cùng ngày.** Bàn tiếp với người dùng: gợi ý 1/3, Ở giữa, Lấp đầy không giúp nhiều (một phần là sở thích); cái cần là nhận ra cảnh có gì (chân trời, đường dẫn) và chỉ cách di chuyển máy. Nên chia **bố cục chính** (người dùng tự chọn) và **bố cục phụ** (dựa vào cảnh), bật cùng lúc; mọi bố cục có **hướng dẫn liên tục** theo tiêu chí có thứ tự, dừng khi đạt hoặc sau 5 lần nhắc không tiến bộ + 10 s. Luồng ở [business-flow §6.10](business-flow.md#610-tự-chọn-kỹ-thuật-bằng-model-riêng-phase-5b), giao diện ở [design §6.15](design.md). Ban đầu bố cục phụ do app nhìn cảnh và gợi ý; sau khi đo bộ dò thì bỏ phần gợi ý (dòng dưới), người dùng tự chọn cả hai loại.
+- [x] Chốt bố cục chính / phụ, hướng dẫn liên tục, điều kiện dừng (tài liệu)
+- [x] Đo bộ dò chân trời, đường dẫn trên 213 ảnh bộ đo cổng (`scripts/p5b-detectors.mts`): bộ dò một mình quá nhiễu (chân trời ~25% đúng, đường dẫn ~9%); bộ dò + model lọc: chân trời ~60% đúng, bắt được 72%. Chỉ còn gợi ý được Đường chân trời, phải thêm gói ~4,4 MB, repo model công khai và chế độ tự gợi ý: người dùng chốt **bỏ gợi ý bố cục phụ**, làm lại khi có bộ dò tốt hơn (đã gỡ code gợi ý, model lọc, gói, Cài đặt)
+- [x] Bộ hướng dẫn: tiêu chí theo thứ tự cho từng bố cục, câu "hành động + kết quả", luật nhắc (không tiến bộ trong mỗi 2 s, 5 lần + 10 s); dữ liệu thuần, test Jest (`guidance.ts`)
+- [x] Camera: hướng dẫn liên tục ~1 lần / giây, đích sáng, chấm nhắc, vòng 10 s cuối, viên kết thúc
+- [x] Bật một bố cục chính + một bố cục phụ (bảng Bố cục hai nhóm, chip bố cục phụ, nhận xét sau khi chụp chấm cả hai)
+- [x] composition-critic v0.5.0: 7 lớp kỹ thuật; app trỏ tag đó
+- [x] Phiếu lần 1: bố cục chính / phụ, 1/3 (câu nhảy bước, cột đổi qua lại, không nhận hướng nhìn khi chỉ quay đầu, không thêm được bố cục phụ khi đang bật 1/3); sửa: xác nhận 2 lượt, chốt cột, hướng nhìn theo tai (composition-critic v0.5.1), mũi tên kết quả, nút Kiểm tra thành nút hướng dẫn lại, chip "+ Bố cục phụ"
+- [x] Dọn phần model chọn kỹ thuật không còn dùng: script huấn luyện ở app; `technique.ts`, lệnh `embed`, model MobileNetV3 ở composition-critic (v0.6.0). composition-critic giữ là repo riêng (lõi phân tích, bộ đo, MCP server)
+- [x] Phiếu lần 2 (chỉ 1/3): sửa hướng nhìn camera sau (lưới điểm mặt, composition-critic v0.7.0; luật chốt cột không xóa số đếm ở lượt không đoán được hướng), viên hai dòng có mũi tên theo chiều ("Xoay máy sang trái" / "Hoặc người bước sang phải"), ô "Bước 2/3", mỗi bước nhắc 3 lần, bố cục phụ chuyển từ chip trên khung ngắm vào bảng Mở thêm
+- [x] Phiếu lần 3 (chỉ 1/3): bỏ chấm xanh ở mọi bố cục; viên một dòng chỉ bảo người chụp, gọi cột trái / phải / trên / dưới ("Đi/xoay máy qua trái để người đứng cột phải"); chọn cột theo hướng nhìn với ngưỡng quay đầu thấp hơn (`GUIDE.leanTurn` 0,07, lưới mặt). Đã thử chấm chạy theo con quay + cảm biến gia tốc giữa hai ảnh rồi bỏ (người dùng thấy không ổn: chỉ đo đúng khi xoay máy, không đo được khi đi)
+- [x] Phiếu lần 4 (chỉ 1/3, đạt trừ camera trước): camera trước cùng chiều camera sau, "Đưa/xoay máy qua …"; Claude chạy thử 1/3 trên 2.202 ảnh một người (người chụp ảo làm theo / rung tay / quá tay / đứng yên / làm ngược, camera sau và trước): không đổi chiều, không đổi cột khi làm theo; sửa chỗ đứng của người khi mắt ra khỏi khung
+- [x] Thử lại 1/3 (mục 12.5): camera trước đạt, quá tay ra sát mép đạt; camera trước chỉ nói "Xoay máy qua …" (đưa máy thì đổi nền)
+- [x] Claude chạy thử Ở giữa trên 2.202 ảnh một người (cùng cách 1/3, thêm máy nghiêng): sửa ba chỗ báo Đạt sai (khung người bị mép cắt kéo chỗ người vào trong; mắt ra khỏi mép trên thì bước mắt biến mất; người to hơn khung không thấy đầu), dùng chung cho 1/3
+- [x] Bỏ bố cục phụ (2026-11-26, người dùng chốt: tiêu chí không tốt thì bỏ hẳn, không làm tiếp): Đường chân trời, Đường dẫn ra khỏi Camera (bảng Bố cục, hàng Mở thêm, hướng dẫn, Kiểm tra bố cục, nhận xét sau khi chụp), bỏ bộ dò đường trong app, bộ tìm trời và gói `sky` (máy cũ tự xóa khi mở app); thẻ học chân trời / đường dẫn giữ, không có nút Chụp thử
+- [x] Phiếu lần 5 (Ở giữa): trục giữa nhảy trái / phải với người không đối xứng, bước mắt tự Đạt. Sửa: trục giữa theo trọng tâm phần trên vùng người (composition-critic v0.8.0, nhận xét sau khi chụp dùng chung); bước chỉ qua khi vào sâu 0,7 ngưỡng; tiêu chí đang làm không đo được thì giữ; bỏ mắt bắt nhầm; máy thẳng nói "Nghiêng máy sang trái / phải". Claude chạy model thật trên 28 khung cắt ảnh người dùng gửi: độ lệch giảm đều khi dời máy
+- [x] Phiếu lần 6 (Ở giữa): đạt trừ người quay lưng (14.2.4). Sửa: không thấy mắt thì đoán độ cao mắt từ tai (đo trên bộ ảnh mẫu, 90% lệch dưới 0,027); chấm đích đỏ ở đầu mũi tên kết quả (14.4)
+- [x] Ảnh thác nước người dùng gửi (quay lưng, dang tay): Claude chạy model thật trên 238 khung cắt; tai / mắt khung xương lấy nhầm bàn tay → độ cao mắt theo đầu trên mặt nạ người (composition-critic v0.9.0, `headY`, `faceSeen`); người chụp ảo tới Đạt 177 / 182 lần, không đổi chiều
+- [x] Phiếu lần 7 (Ở giữa): đạt hết. Góp ý 15.7: bỏ bước mắt ở mọi bố cục, chỉ giữ tiêu chí cốt lõi (1/3: cột + không cắt khớp; Ở giữa: máy thẳng + trục giữa; Lấp đầy, Nhóm vốn không có bước mắt); nhận xét sau khi chụp bỏ dòng mắt, khung cắt chỉ căn ngang (composition-critic v0.10.0); thẻ học 1/3, Ở giữa viết lại
+- [ ] Cách hiện đích khi hướng dẫn (góp ý 15.7: chấm, mũi tên nhảy vì chỉ cập nhật ~1 lần / giây): Claude làm trang so sánh 7 cách, đợi người dùng chọn
+- [x] Lấp đầy tách khỏi Ở giữa (góp ý phiếu lần 15, mục 23.8): đo cỡ theo diện tích vùng người 45% (bỏ nhánh cao 70%), khoảng trên đầu (ngửa / chúc máy), mép không cắt ngang khớp (tiến lại gần); không đo chỗ ngang; nhận xét sau khi chụp cùng luật (composition-critic v0.13.0); thẻ học viết lại; Lấp đầy có khung ngang (camera sau). Claude đo tĩnh và mô phỏng (business-flow §6.10); phiếu lần 21 chờ điện thoại
+- [x] Góc thấp, Selfie có hướng dẫn liên tục (2026-11-29, phiếu lần 22): máy thẳng → góc máy (cảm biến lúc chụp lặng) → thấy cả người / không cắt mặt → chân thấp trong khung / mặt không quá to; chọn Selfie (bảng Bố cục, Chụp thử) tự đổi camera trước, Góc thấp trên camera trước nhắc đổi camera; luật chống đổi qua lại dùng chung mọi bố cục; nhận xét sau khi chụp thêm dòng mặt bị cắt, Góc thấp bỏ dòng thừa khoảng trên đầu (composition-critic v0.14.0); bỏ kiểm tra một ảnh của Phase 5a. Số đo ở business-flow §6.10
+- [x] Góc thấp: ngửa sẵn nhiều mà chân ra ngoài hẳn thì nói "Ngửa máy ít lại để thấy cả chân" khi trên đầu còn nhiều chỗ (trước đó nói "Lùi ra", ở 30–35° lùi mãi không đạt)
+- [x] Nhận xét Selfie bỏ dòng "Thừa khoảng trên đầu" và "Mép ảnh cắt ngang khuỷu tay" (2026-12-21, composition-critic v0.15.0): số lần Đạt mà còn dòng chưa đạt giảm từ 43% còn 22% trong mô phỏng
+- [x] Sửa sau QA lần 20–22 (2026-12-21, phiếu lần 23): dòng giới thiệu không hiện lại sau khi bố cục đã có một lần hướng dẫn; tiêu chí vỡ rồi đạt lại trong cùng lần hướng dẫn không báo "Đạt: …" và không rung qua bước lần nữa; sai camera thì nút cạnh cụm zoom không làm gì; đổi camera lúc đang hướng dẫn thì chạy lại, mọi bố cục; Selfie "mặt không quá to" đo theo bề ngang cảm biến (9:16 cùng tầm tay như 3:4); Góc thấp cổ chân khuất ở mép bên thì "Lùi ra", chừa 12° trước khi bảo "Ngửa máy ít lại" (tay nhanh Đạt 67,9% → 80,2%, tự dừng 30,9% → 18,6%). Số đo ở business-flow §6.10
+- [x] Phiếu lần 22, 23: người dùng không thử được trên điện thoại (2026-12-21); ô điện thoại để "—", Claude ghi kết quả máy tính vào cột Ghi chú. Người dùng chốt chất lượng gần đạt là đủ
+- [ ] Thử từng bố cục một (rồi Lấp đầy, Nhóm)
+- [ ] Đo thời gian mỗi lượt, độ nóng, pin trên iPhone, Android; phiếu `phase5b-test.md`
 
 ### Phase 6 — Hoàn thiện portfolio (1–2 tuần)
 

@@ -30,7 +30,6 @@ import { POSE_PACK, packBytes } from '@/engine/models/packs';
 import { cropNormalized, deleteFromLibrary, saveToAlbum } from '@/features/camera/capture';
 import { type SessionPhoto, useSessionPhotos } from '@/features/camera/sessionPhotos';
 import { CompositionGuide } from '@/features/composition/CompositionGuide';
-import { SceneLines } from '@/features/composition/SceneLines';
 import type { Crop as CropRect } from 'composition-critic';
 import {
   type ReviewEntry,
@@ -218,13 +217,9 @@ export default function ReviewScreen() {
         <OverlayHeader title={t.review.title} right={<CloseButton onPress={goBack} />} />
         {current && (
           <Text style={[type.hint, styles.counter]}>
-            {current.technique === 'off'
+            {!hasLayer(current)
               ? t.review.counter(index + 1, photos.length, clock(current.takenAt))
-              : t.review.counterTech(
-                  index + 1,
-                  photos.length,
-                  t.composition.names[current.technique],
-                )}
+              : t.review.counterTech(index + 1, photos.length, layerName(current))}
           </Text>
         )}
       </View>
@@ -258,9 +253,9 @@ export default function ReviewScreen() {
               return (
                 <View key={p.assetId} style={[styles.page, { width: page.w, height: page.h }]}>
                   <Pressable
-                    accessibilityRole={p.technique === 'off' ? 'image' : 'button'}
-                    accessibilityLabel={p.technique === 'off' ? undefined : t.review.toggleGuide}
-                    disabled={p.technique === 'off' || cropFor === p.assetId}
+                    accessibilityRole={hasLayer(p) ? 'button' : 'image'}
+                    accessibilityLabel={hasLayer(p) ? t.review.toggleGuide : undefined}
+                    disabled={!hasLayer(p) || cropFor === p.assetId}
                     onPress={() => setGuide((g) => !g)}
                     style={[styles.photo, s]}
                   >
@@ -273,18 +268,12 @@ export default function ReviewScreen() {
                       <CropFrame size={s} crop={crop} />
                     ) : (
                       guide &&
-                      p.technique !== 'off' && (
+                      hasLayer(p) && (
                         <View pointerEvents="none" style={[styles.guide, s]}>
                           <CompositionGuide
                             frame={{ x: 0, y: 0, width: s.width, height: s.height }}
                             technique={p.technique}
                             anchor={eyeOf(reviews[p.assetId])}
-                          />
-                          <SceneLines
-                            width={s.width}
-                            height={s.height}
-                            technique={p.technique}
-                            scene={sceneOf(reviews[p.assetId])}
                           />
                         </View>
                       )
@@ -379,7 +368,10 @@ export default function ReviewScreen() {
 }
 
 const eyeOf = (e: ReviewEntry | undefined) => (e?.status === 'done' ? e.features.eye : null);
-const sceneOf = (e: ReviewEntry | undefined) => (e?.status === 'done' ? e.scene : null);
+/** Ảnh chụp lúc có bố cục bật. */
+const hasLayer = (p: SessionPhoto) => p.technique !== 'off';
+/** Tên bố cục lúc chụp. */
+const layerName = (p: SessionPhoto) => t.composition.names[p.technique];
 
 /** Khung cắt gợi ý trên ảnh: viền nét đứt màu nhấn, phần bị cắt bỏ tối đi. */
 function CropFrame({

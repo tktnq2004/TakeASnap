@@ -61,6 +61,8 @@ export const t = {
     /** Nút Bố cục khi đang bật: chạm là tắt (phiếu Phase 5 lần 7). */
     turnOff: (name: string) => `Tắt bố cục ${name}`,
     turnedOff: 'Đã tắt bố cục',
+    /** Máy cầm ngang: bố cục mới tính cho khung dọc (phiếu Phase 5b lần 17). */
+    holdPortrait: 'Cầm máy dọc để dùng bố cục',
     learn: 'Học các kỹ thuật',
     names: {
       off: 'Tắt',
@@ -69,8 +71,6 @@ export const t = {
       thirds: 'Quy tắc 1/3',
       center: 'Đặt ở giữa',
       fill: 'Lấp đầy khung',
-      horizon: 'Đường chân trời',
-      lead: 'Đường dẫn',
       low: 'Góc thấp',
       selfie: 'Selfie',
       group: 'Nhóm người',
@@ -82,47 +82,127 @@ export const t = {
       thirds: 'Mắt trên đường 1/3',
       center: 'Người ở trục giữa',
       fill: 'Người chiếm gần hết khung',
-      horizon: 'Chân trời trên một đường 1/3',
-      lead: 'Đường đi dẫn tới người',
       low: 'Kéo dài chân',
       selfie: 'Máy cao hơn mắt',
       group: 'Đầu so le, xếp tam giác',
     },
     /** Dòng hướng dẫn hiện vài giây khi vừa chọn kỹ thuật (chưa có phân tích người). */
     intro: {
-      thirds: 'Đặt mắt người lên một chấm xanh',
+      thirds: 'Đặt người lên cột trái hoặc cột phải',
       center: 'Đưa người vào trục giữa',
       fill: 'Tiến lại gần để người lấp đầy khung',
-      horizon: 'Đặt chỗ trời gặp biển hoặc đất trùng đường xanh trên hoặc dưới',
-      lead: 'Xếp đường đi theo hai nét đứt',
+      low: 'Hạ máy thấp, ngửa lên để thấy cả người',
+      selfie: 'Giơ máy cao hơn mắt, chúc xuống mặt',
       group: 'Cho các đầu cao thấp khác nhau',
     },
-    /** Nút Kiểm tra bố cục cạnh cụm zoom (Phase 5a, business-flow §6.4). */
+    /** Nút cạnh cụm zoom: dừng / chạy lại hướng dẫn; chưa có bộ tách người thì hỏi tải. */
     check: {
-      button: 'Kiểm tra bố cục',
+      /** Viên hướng dẫn trước lượt đo đầu. */
       running: 'Đang kiểm tra bố cục',
-      ok: (name: string) => `Đạt ${name}`,
-      noPerson: 'Không thấy người, tiến lại gần hoặc zoom vào',
-      failed: 'Chưa kiểm tra được, thử lại',
-      /** Chỉ hiện trong bản dev: đo cổng Phase 5a. */
-      devSceneMs: (ms: number) => `Dò đường ${ms} ms`,
-      devSkyMs: (ms: number, loadMs: number) =>
-        loadMs > 0 ? `Trời ${ms} ms, nạp model ${loadMs} ms` : `Trời ${ms} ms`,
-      devSkyNoPack: 'Trời: chưa có gói',
-      devSkyError: (msg: string) => `Trời lỗi: ${msg}`,
-      devError: (msg: string) => `Lỗi: ${msg}`,
       needPackTitle: 'Tải bộ tách người',
       needPack: (mb: string) =>
-        `Kiểm tra bố cục cần bộ tách người (${mb} MB), tải một lần rồi dùng không cần mạng.`,
+        `Hướng dẫn bố cục cần bộ tách người (${mb} MB), tải một lần rồi dùng không cần mạng.`,
       download: 'Tải bộ tách người',
       downloadFailed: 'Chưa tải được bộ tách người. Kiểm tra mạng rồi thử lại.',
-      /** Gói trời (Phase 5a): Đường chân trời tìm vùng trời để dò chân trời. */
-      needSkyTitle: 'Tải bộ tìm trời',
-      needSky: (mb: string) =>
-        `Đường chân trời cần bộ tìm trời (${mb} MB) để tìm đúng chân trời, tải một lần rồi dùng không cần mạng.`,
-      downloadSky: 'Tải bộ tìm trời',
-      skipSky: 'Kiểm tra bố cục ngay',
-      downloadSkyFailed: 'Chưa tải được bộ tìm trời. Kiểm tra mạng rồi thử lại.',
+    },
+    /**
+     * Hướng dẫn liên tục (Phase 5b, business-flow §6.10): mỗi câu là hành động + kết quả, không có
+     * số độ, số cm. Câu = `actions[thao tác]` + " " + `goals[tiêu chí]`.
+     */
+    guide: {
+      actions: {
+        panLeft: 'Xoay máy sang trái',
+        panRight: 'Xoay máy sang phải',
+        tiltUp: 'Ngửa máy lên',
+        tiltDown: 'Chúc máy xuống',
+        closer: 'Tiến lại gần',
+        back: 'Lùi ra',
+        // Phiếu Phase 5b lần 5, mục 13.1.1: nói nghiêng trái / phải cho dễ hiểu.
+        rotateCw: 'Nghiêng máy sang phải',
+        rotateCcw: 'Nghiêng máy sang trái',
+        find: 'Hướng máy về phía người',
+        // Bước góc máy: câu đã đủ ý, không thêm phần kết quả.
+        lowUp: 'Hạ máy ngang hông, ngửa lên nhẹ',
+        pitchLess: 'Ngửa máy ít lại một chút',
+        raiseDown: 'Giơ máy cao hơn mắt, chúc xuống mặt',
+        lower: 'Hạ máy xuống một chút',
+        reach: 'Duỗi tay xa hơn',
+        tiltMore: 'Ngửa máy lên thêm',
+        tiltLess: 'Ngửa máy ít lại',
+      },
+      goals: {
+        level: 'cho máy thẳng',
+        thirdsColumn: 'để người đứng đúng cột',
+        noJointCut: 'để không cắt ngang tay chân',
+        centerAxis: 'để đưa người vào giữa',
+        fillSize: 'để người lấp đầy khung',
+        fillHead: 'để không cắt đỉnh đầu',
+        /** Lấp đầy, bước đỉnh đầu khi thừa khoảng trên đầu (thao tác chúc máy xuống). */
+        fillRoom: 'để bớt khoảng trống trên đầu',
+        fillJoint: 'để mép khung không cắt ngang khớp',
+        groupInFrame: 'để cả nhóm vào khung',
+        groupHead: 'để không cắt đầu ai',
+        groupCenter: 'để nhóm vào giữa',
+        lowBody: 'để thấy cả người',
+        /** Góc thấp, bước thấy cả người khi chỉ chân bị cắt (ngửa máy ít lại). */
+        lowLegs: 'để thấy cả chân',
+        /** Góc thấp, bước thấy cả người khi chỉ đầu bị cắt (ngửa máy lên thêm). */
+        lowHead: 'để không cắt đầu',
+        lowFeet: 'để chân sát mép dưới',
+        selfieFace: 'để không cắt mặt',
+        selfieSize: 'để mặt không méo',
+        person: 'để thấy lại người',
+      },
+      /** Tiêu chí đã đạt / chưa đạt ở viên kết thúc. */
+      done: {
+        level: 'máy thẳng',
+        thirdsColumn: 'người đứng đúng cột',
+        noJointCut: 'không cắt ngang tay chân',
+        centerAxis: 'người ở giữa',
+        fillSize: 'người lấp đầy khung',
+        fillHead: 'khoảng trên đầu vừa đủ',
+        fillJoint: 'mép khung không cắt ngang khớp',
+        groupInFrame: 'cả nhóm trong khung',
+        groupHead: 'không cắt đầu ai',
+        groupCenter: 'nhóm ở giữa',
+        lowPitch: 'góc ngửa vừa',
+        lowBody: 'thấy cả người',
+        // Có lối ra khi đầu / bàn chân hết chỗ: không nói chắc là chân sát mép dưới.
+        lowFeet: 'chân thấp trong khung',
+        selfiePitch: 'máy cao hơn mắt',
+        selfieFace: 'không cắt mặt',
+        selfieSize: 'mặt không quá to',
+        person: 'thấy người',
+      },
+      /**
+       * Viên một dòng (phiếu Phase 5b lần 3, mục 11.5): hai cách làm cùng chiều của người chụp +
+       * tên đường đích. Camera sau: đi (bước) hay xoay máy; camera trước: chỉ xoay máy.
+       */
+      move: { left: 'Đi/xoay máy qua trái', right: 'Đi/xoay máy qua phải' },
+      turn: { left: 'Xoay máy qua trái', right: 'Xoay máy qua phải' },
+      to: {
+        left: 'để người đứng cột trái',
+        right: 'để người đứng cột phải',
+        center: 'để người đứng giữa',
+        group: 'để nhóm đứng giữa',
+      },
+      /** Ô bước trên viên hướng dẫn. */
+      step: (i: number, n: number) => `Bước ${i}/${n}`,
+      /** Tiêu chí đang làm vừa đúng, đợi lượt sau xác nhận. */
+      hold: 'Đúng rồi, giữ yên máy',
+      reached: (names: string) => `Đạt ${names}`,
+      passed: (items: string) => `Đạt: ${items}`,
+      failed: (item: string) => `Chưa đạt: ${item}`,
+      /** Mất người giữa lúc hướng dẫn (phiếu Phase 5b lần 8, mục 16.4). */
+      lost: 'Không tìm thấy người',
+      missing: {
+        person: 'Không tìm thấy người',
+        group: 'Cảnh này chưa thấy nhóm người',
+      },
+      stopped: 'Đã dừng hướng dẫn',
+      stop: 'Dừng hướng dẫn',
+      /** Nút Kiểm tra bố cục khi không hướng dẫn: chạy lại hướng dẫn của bố cục đang bật. */
+      restart: 'Hướng dẫn lại bố cục',
     },
     hints: {
       level: (deg: number) => `Máy nghiêng ${deg}°, xoay cho thẳng`,
@@ -130,6 +210,7 @@ export const t = {
       lowDown: 'Hạ máy ngang hông, ngửa lên nhẹ',
       lowTooUp: 'Ngửa máy ít lại một chút',
       lowOk: 'Đạt góc thấp',
+      lowBack: 'Đổi sang camera sau để chụp góc thấp',
       selfieFront: 'Đổi sang camera trước để selfie',
       selfieUp: 'Giơ máy cao hơn mắt một chút',
       selfieDown: 'Hạ máy xuống một chút',
@@ -153,8 +234,8 @@ export const t = {
       thirds: {
         name: 'Quy tắc 1/3',
         wrong: 'Người ở giữa',
-        right: 'Mắt trên đường 1/3',
-        what: 'Chia khung thành 3 × 3. Đặt mắt người gần đường ngang trên, thân người trên một đường dọc.',
+        right: 'Người trên đường dọc 1/3',
+        what: 'Chia khung thành 3 × 3. Đặt người trên đường dọc trái hoặc phải, chừa chỗ phía người nhìn. Chụp cận thì mắt thường quanh đường ngang trên; toàn thân hay người ngồi thì đầu thấp hơn, tuỳ muốn lấy bao nhiêu cảnh.',
         when: 'Chân dung có cảnh phía sau, ảnh du lịch, người nhìn sang một bên.',
         breakRule: 'Nền đối xứng, người nhìn thẳng vào máy: đặt ở giữa thường đẹp hơn.',
       },
@@ -162,7 +243,7 @@ export const t = {
         name: 'Đặt ở giữa',
         wrong: 'Lệch nhẹ khỏi trục',
         right: 'Đúng trục giữa',
-        what: 'Đặt người đúng trục dọc giữa khung, mắt gần đường 1/3 trên.',
+        what: 'Giữ máy thẳng, đặt người đúng trục dọc giữa khung để hai bên cân. Đầu cao thấp tuỳ muốn lấy bao nhiêu cảnh.',
         when: 'Nền đối xứng (cửa, hành lang, hàng cây), người nhìn thẳng vào máy.',
         breakRule: 'Cảnh phía sau quan trọng hơn người: dời người sang đường 1/3.',
       },
@@ -170,9 +251,9 @@ export const t = {
         name: 'Lấp đầy khung',
         wrong: 'Người nhỏ giữa khoảng trống',
         right: 'Người chiếm gần hết khung',
-        what: 'Tiến lại gần hoặc zoom vào để người chiếm gần hết khung, bỏ bớt những gì không cần.',
+        what: 'Người chiếm gần hết khung, nền chỉ còn một ít: thường từ nửa người trở lên, đỉnh đầu sát mép trên, mép khung không cắt ngang khớp. Tiến lại gần hoặc zoom vào; người đứng lệch sang bên cũng được.',
         when: 'Chân dung, ảnh cận, nền phía sau rối hoặc không có gì đáng giữ.',
-        breakRule: 'Muốn kể về nơi chốn: để người nhỏ giữa khoảng trống lớn (không gian âm).',
+        breakRule: 'Muốn kể về nơi chốn: dùng Đặt ở giữa hoặc Quy tắc 1/3 để giữ cảnh phía sau.',
       },
       headroom: {
         name: 'Khoảng trên đầu',
@@ -212,13 +293,14 @@ export const t = {
         right: 'Chân trời thẳng, trên đường 1/3',
         what: 'Giữ máy thẳng để chân trời, mép nhà không nghiêng. Đặt chân trời lên một đường 1/3, không cắt qua cổ.',
         when: 'Ảnh có biển, cánh đồng, phố, tòa nhà.',
-        breakRule: 'Nghiêng hẳn từ 15° trở lên có chủ ý để ảnh động hơn; nghiêng nhẹ trông như lỗi.',
+        breakRule:
+          'Nghiêng hẳn từ 15° trở lên có chủ ý để ảnh động hơn; nghiêng nhẹ trông như lỗi.',
       },
       low: {
         name: 'Góc thấp, góc cao',
         wrong: 'Chụp từ trên xuống, chân ngắn',
         right: 'Máy thấp, chân dài',
-        what: 'Chọn chỗ đứng trước khi chụp. Góc thấp: hạ máy ngang hông, ngửa lên nhẹ, chân trông dài hơn. Góc cao: đứng trên cao nhìn xuống, người nhỏ giữa cảnh rộng.',
+        what: 'Chọn chỗ đứng trước khi chụp. Góc thấp: hạ máy ngang hông, ngửa lên nhẹ, lấy cả người với bàn chân sát mép dưới, chân trông dài hơn. Góc cao: đứng trên cao nhìn xuống, người nhỏ giữa cảnh rộng.',
         when: 'Góc thấp cho ảnh toàn thân, có trời hoặc kiến trúc phía sau. Góc cao cho ảnh trên đồi, cầu thang, ảnh kể về nơi chốn.',
         breakRule: 'Ảnh cận mặt: góc thấp làm cằm và mũi to, góc cao làm người thấp bé.',
       },
@@ -226,7 +308,7 @@ export const t = {
         name: 'Selfie',
         wrong: 'Máy thấp hơn mặt',
         right: 'Máy cao hơn mắt',
-        what: 'Giơ máy cao hơn mắt một chút, nghiêng màn hình xuống mặt, cánh tay duỗi.',
+        what: 'Giơ máy cao hơn mắt một chút, chúc màn hình xuống mặt, duỗi thẳng tay: mép khung không cắt mặt, mặt không quá to (máy gần quá làm mặt méo).',
         when: 'Mọi ảnh selfie bằng camera trước.',
         breakRule: 'Muốn lấy cả cảnh cao phía sau: giơ máy ngang mặt và dùng gậy.',
       },
@@ -236,7 +318,8 @@ export const t = {
         right: 'Đứng xa, 2×',
         what: 'Đứng quá gần với ống góc rộng làm mặt méo, mũi to. Lùi ra và dùng 2× cho chân dung.',
         when: 'Chân dung cận mặt và nửa người.',
-        breakRule: 'Muốn lấy nhiều cảnh trong không gian hẹp: dùng 0,5× nhưng để người ở giữa khung.',
+        breakRule:
+          'Muốn lấy nhiều cảnh trong không gian hẹp: dùng 0,5× nhưng để người ở giữa khung.',
       },
       group: {
         name: 'Nhóm người',
@@ -260,7 +343,8 @@ export const t = {
         right: 'Cột ở bên cạnh',
         what: 'Nền phía sau gọn để người nổi lên: không có cột điện, thân cây, đường chân trời đi ngay sau đầu; nền khác tông với người (tóc tối trên nền sáng, áo sáng trên nền tối).',
         when: 'Mọi ảnh có cảnh phía sau. Bước sang trái hoặc phải một chút, hoặc đổi góc là đủ.',
-        breakRule: 'Vật mọc sau đầu thì không có lúc nào nên giữ. Nền rối có chủ ý chỉ khi kể về nơi chốn.',
+        breakRule:
+          'Vật mọc sau đầu thì không có lúc nào nên giữ. Nền rối có chủ ý chỉ khi kể về nơi chốn.',
       },
       frame: {
         name: 'Khung trong khung',
@@ -395,7 +479,8 @@ export const t = {
     deletePackConfirm: 'Xóa bộ tách người khỏi máy? Lần tạo pose sau sẽ tải lại, cần có mạng.',
     version: 'Phiên bản',
     sampleSource: 'Nguồn ảnh mẫu',
-    sampleSourceBody: '32 ảnh pose mẫu dùng cho mục đích portfolio, phi thương mại.',
+    sampleSourceBody:
+      '32 ảnh pose mẫu lấy từ Pexels, dùng theo giấy phép miễn phí của Pexels. Tên tác giả từng ảnh ghi trong mã nguồn của app.',
     modelLicense: 'Giấy phép model',
     modelLicenseBody:
       'MediaPipe của Google (giấy phép Apache 2.0) dùng để tách người, tìm nét mặt và khung xương. Model tải thẳng từ nguồn gốc khi cần, không phát hành lại.',
@@ -424,8 +509,6 @@ export const t = {
     cropSaved: 'Đã lưu bản cắt vào album SnapShot',
     toggleGuide: 'Bật hoặc tắt lớp bố cục trên ảnh',
     notes: {
-      eyeOnThird: 'Mắt nằm trên đường 1/3 trên',
-      eyeOffThird: 'Mắt còn xa đường 1/3 trên, nghiêng máy đưa mắt về đường này',
       onVertical: 'Người đứng trên đường dọc 1/3',
       inMiddle: 'Người đứng giữa khung, dời máy để người sang đường 1/3',
       offVertical: 'Người chưa nằm trên đường dọc 1/3, dời máy sang bên',
@@ -433,6 +516,9 @@ export const t = {
       offCenter: 'Người lệch khỏi trục giữa, dời máy để người vào giữa',
       fillOk: 'Người chiếm gần hết khung',
       fillSmall: 'Người còn nhỏ, tiến lại gần hoặc zoom vào',
+      /** Lấp đầy: cùng luật đỉnh đầu với hướng dẫn liên tục (đoán từ mắt). */
+      fillHeadCut: 'Đỉnh đầu sát mép trên, ngửa máy lên để không cắt đỉnh đầu',
+      faceCut: 'Mép ảnh cắt mặt, duỗi tay xa hơn để lấy cả mặt',
       headsStaggered: 'Các đầu cao thấp so le',
       headsLevel: 'Các đầu cùng một độ cao, cho một người ngồi hoặc đứng lên bậc',
       feetIn: 'Thấy cả bàn chân',
@@ -447,6 +533,11 @@ export const t = {
       cutAnkle: 'Mép dưới cắt ngang cổ chân, lùi ra để lấy cả bàn chân',
       cutElbow: 'Mép ảnh cắt ngang khuỷu tay, lấy cả cánh tay',
       cutWrist: 'Mép ảnh cắt ngang cổ tay, lấy cả bàn tay',
+      /** Lấp đầy: tiến lại gần, không lùi ra (lùi ra thì người nhỏ lại), như hướng dẫn liên tục. */
+      fillCutKnee: 'Mép dưới gần ngang gối, tiến lại gần để cắt ở giữa đùi',
+      fillCutAnkle: 'Mép dưới cắt ngang cổ chân, tiến lại gần để cắt ở giữa đùi',
+      fillCutElbow: 'Mép ảnh cắt ngang khuỷu tay, tiến lại gần để mép khung không cắt ngang khớp',
+      fillCutWrist: 'Mép ảnh cắt ngang cổ tay, tiến lại gần để mép khung không cắt ngang khớp',
       noLookRoom: 'Người nhìn ra mép gần, chừa chỗ phía trước',
       horizonOnThird: 'Chân trời nằm trên đường 1/3',
       horizonHigh: 'Chân trời cao hơn đường 1/3, ngửa máy lên một chút',

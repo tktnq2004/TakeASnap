@@ -9,6 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCameraStore } from '@/features/camera/cameraStore';
 import { LessonDiagram } from '@/features/composition/LessonDiagram';
 import { lessonById } from '@/features/composition/lessons';
+import { requestPick } from '@/features/composition/pick';
+import type { TechniqueId } from '@/features/composition/techniques';
 import { useEdgeSwipeBack } from '@/gestures/useEdgeSwipeBack';
 import { useGoBack } from '@/lib/useGoBack';
 import { Button, EmptyState, FlowHeader } from '@/ui/components';
@@ -39,8 +41,11 @@ export default function LessonScreen() {
   const item = t.lessons.items[lesson.id];
   const imgW = (width - size.edge * 2 - GAP) / 2;
 
-  const tryIt = () => {
-    useCameraStore.getState().setTechnique(lesson.tryTechnique);
+  const tryTechnique = lesson.tryTechnique;
+  const tryIt = (k: TechniqueId) => {
+    useCameraStore.getState().setTechnique(k);
+    // Camera làm như chọn trong bảng Bố cục (Selfie tự đổi camera trước, rồi hướng dẫn).
+    requestPick(k);
     // Về thẳng Camera: đóng thẻ học và Thư viện.
     router.dismissAll();
   };
@@ -57,8 +62,13 @@ export default function LessonScreen() {
       <Animated.View style={[styles.root, { paddingTop: insets.top }, swipe.style]}>
         <StatusBar style="light" />
         <FlowHeader title={t.lessons.tab} onBack={goBack} />
+        {/* Có nút đáy thì nút nằm trên dải nền riêng, nội dung cuộn dừng trên dải: chữ nguồn
+            không lọt ra dưới nút, dòng cuối cuộn lên hết. */}
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: tryTechnique ? space[6] : insets.bottom + space[6] },
+          ]}
         >
           <Text accessibilityRole="header" style={[type.title, styles.ink, styles.title]}>
             {item.name}
@@ -101,9 +111,16 @@ export default function LessonScreen() {
             ))}
           </View>
         </ScrollView>
-        <View style={[styles.bottom, { bottom: insets.bottom + space[4] }]}>
-          <Button label={t.lessons.tryIt} icon={Camera} onPress={tryIt} fullWidth />
-        </View>
+        {tryTechnique && (
+          <View style={[styles.bottom, { paddingBottom: insets.bottom + space[4] }]}>
+            <Button
+              label={t.lessons.tryIt}
+              icon={Camera}
+              onPress={() => tryIt(tryTechnique)}
+              fullWidth
+            />
+          </View>
+        )}
       </Animated.View>
     </GestureDetector>
   );
@@ -123,7 +140,7 @@ const styles = StyleSheet.create({
   para: { gap: 6 },
   sources: { paddingHorizontal: space[1], gap: space[2] },
   source: { gap: 2 },
-  bottom: { position: 'absolute', left: size.edge, right: size.edge },
+  bottom: { paddingHorizontal: size.edge, paddingTop: space[3], backgroundColor: color.bg },
   ink: { color: color.ink },
   muted: { color: color.muted },
   accent: { color: color.accent },

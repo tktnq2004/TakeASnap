@@ -19,6 +19,7 @@ import { TECHNIQUES, type TechniqueId } from './techniques';
 
 type Props = {
   open: boolean;
+  /** Bố cục đang chọn. */
   value: TechniqueId;
   bottomInset: number;
   onChange: (t: TechniqueId) => void;

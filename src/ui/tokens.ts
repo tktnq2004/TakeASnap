@@ -51,7 +51,11 @@ export const color = {
   camPanel: 'rgba(16,22,36,0.94)',
   /** Cùng màu nhấn với các màn khác (B2). */
   camAccent: '#8AB4F8',
-  camWarn: '#FACC15',
+  /** Đích của hướng dẫn liên tục: đỏ cho nổi trên khung ngắm (phiếu Phase 5b lần 6, 14.4). */
+  camTarget: '#FF3B30',
+  /** Dải đích (vùng đạt) đỏ mờ; đang đúng chờ xác nhận thì dải màu nhấn. */
+  camTargetBand: 'rgba(255,59,48,0.22)',
+  camOkBand: 'rgba(138,180,248,0.3)',
   /** Nền viên gợi ý bố cục dưới khung ngắm (design.md §6.15). */
   camHint: 'rgba(5,7,13,0.72)',
   /** Lưới và mốc thước trên khung ngắm. */
@@ -154,6 +158,8 @@ export const motion = {
   press: 90,
   panel: 200,
   slide: 240,
+  /** Lớp vẽ xoay theo cách cầm máy (dọc ↔ ngang). */
+  rotate: 300,
   image: 600,
   /** Giữ bao lâu thì thành thao tác giữ rồi kéo (độ hiện, zoom). */
   holdDelay: 300,
@@ -293,9 +299,7 @@ export const cameraUi = {
   trashVanishMs: 420,
   timerOptions: [0, 3, 10],
   shutterFlashMs: 120,
-  /** Ảnh vừa chụp bay từ khung ngắm vào ô ảnh vừa chụp. */
-  flyMs: 420,
-  /** Chụp liên tục: ngừng bấm chừng này (và đã lưu xong) thì ảnh mới nhất bay vào ô. */
+  /** Chụp liên tục: ngừng bấm chừng này (và đã lưu xong) thì ô hiện ảnh mới nhất. */
   burstSettleMs: 350,
   /** Chụp liên tục: tối đa số ảnh chờ lưu; bấm thêm thì bỏ qua. */
   burstMaxPending: 8,
@@ -313,15 +317,6 @@ export const cameraUi = {
 export const compositionUi = {
   /** Các dòng nhận xét hiện lần lượt, mỗi dòng sau dòng trước chừng này (ms). */
   noteStagger: 60,
-  /** Vòng chấm đích và chấm giữa. */
-  target: 34,
-  targetDot: 8,
-  /** Các giao điểm 1/3 khi chưa có pose: vòng nhỏ. */
-  point: 14,
-  targetStroke: 2,
-  /** Nét đậm của đường chân trời / đường dẫn. */
-  accentStroke: 2,
-  leadDash: [8, 6],
   /** Viên gợi ý. */
   hintH: 38,
   /** Tình trạng giữ yên chừng này mới hiện gợi ý (business-flow §6.4). */
@@ -337,15 +332,51 @@ export const compositionUi = {
   /** Bảng Bố cục: dòng, ô hình nhỏ. */
   sheetRow: 52,
   sheetIcon: 40,
-  /** Kiểm tra bố cục (Phase 5a): kết quả hiện chừng này rồi tự ẩn. */
-  checkShowMs: 5000,
   /** Ảnh chụp lặng thu về cạnh dài này trước khi gửi vào WebView; lưới người cạnh dài này. */
   checkSide: 512,
+  /**
+   * 1/3, ảnh nhỏ không thấy mặt: vùng đầu cắt từ ảnh cỡ thật, thu về cạnh này rồi dò mặt lại; vùng
+   * đầu nhỏ hơn `headMinPx` điểm ảnh thì bỏ (phiếu Phase 5b lần 8, mục 16.2.2).
+   */
+  headSide: 320,
+  headMinPx: 24,
+  /** Vùng cắt dò lại = vùng đầu × `headGrow`, tâm dời xuống `headDrop` × vùng đầu để có vai. */
+  headGrow: 2.2,
+  headDrop: 0.45,
   checkGrid: 256,
   /** Chấm mắt trên khung ngắm (design.md §6.15: chấm trắng 12, viền tối). */
   checkEye: 12,
   /** Nút Kiểm tra bố cục cách mép phải cụm zoom chừng này. */
   checkGap: 8,
+  /** Hướng dẫn liên tục (Phase 5b): nét đích sáng, chấm nhắc. */
+  focusStroke: 3,
+  remindDot: 6,
+  /** Sau lần nhắc thứ 5 còn chừng này (ms) rồi dừng (vòng quanh nút; khớp `GUIDE.graceMs`). */
+  guideGraceMs: 10000,
+  /** Mỗi lượt chụp lặng + phân tích cách nhau ít nhất chừng này (ms). */
+  guideIntervalMs: 1000,
+  /**
+   * Cách 7 (góp ý phiếu Phase 5b lần 7, mục 15.7): chỉ chụp kiểm tra khi máy đứng yên chừng này
+   * (ms); máy dời mãi không yên thì vẫn kiểm tra sau `guideMaxWaitMs` để không kẹt.
+   */
+  stillMs: 600,
+  /**
+   * Phiếu lần 8, mục 16.1.3: chụp kiểm tra lúc máy đang dời làm khung ngắm giật, nên chỉ ép kiểm
+   * tra khi dời liền chừng này.
+   */
+  guideMaxWaitMs: 5000,
+  /**
+   * Tốc độ xoay (rad/s) của con quay: trên `moveGyro` là đang dời máy, dưới `stillGyro` là yên.
+   * Xoay chậm (chừng 5°/s) vẫn là dời (phiếu lần 8, mục 16.1.3).
+   */
+  moveGyro: 0.09,
+  stillGyro: 0.05,
+  /** Viên kết thúc (dừng giữa chừng, cảnh không áp được) hiện chừng này. */
+  guideEndMs: 3000,
+  /** Viên "Đạt: …" sau mỗi bước hiện chừng này rồi mới tới câu sau. */
+  stepOkMs: 1200,
+  /** Ô "Bước 2/3" (cùng chấm nhắc) trên viên hướng dẫn. */
+  stepChipH: 24,
 } as const;
 
 /** Vuốt từ mép trái để quay lại (màn mở kiểu fullScreenModal). */

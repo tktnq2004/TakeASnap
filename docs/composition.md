@@ -127,7 +127,7 @@ Người dùng gửi một bảng hình 12 nguyên tắc bố cục (Quy tắc 1
 | Hậu cảnh | D2 Vật mọc sau đầu | Mở rộng thẻ thành **Hậu cảnh gọn** (gồm D1 tách người khỏi nền) |
 | Chiều sâu | D5 Tiền cảnh | Mở rộng thẻ thành **Tiền cảnh và chiều sâu** |
 | Điểm nhìn | C2 Góc thấp | Mở rộng thẻ thành **Góc thấp, góc cao** (chụp từ trên cao) |
-| Cắt hình | A6 Lấp đầy khung | **Thêm vào bảng Bố cục** + nhận xét (diện tích / chiều cao người) + khung cắt ôm sát người |
+| Cắt hình | A6 Lấp đầy khung | **Thêm vào bảng Bố cục** + nhận xét (diện tích người; từ phiếu 5b lần 21: vùng người từ 45% khung, đỉnh đầu sát mép trên, không cắt ngang khớp, bỏ nhánh chiều cao) + khung cắt ôm sát người |
 | Cân bằng | — | **Thêm thẻ học**; tự phát hiện cần nhận ra vật khác ngoài người (để sau) |
 | Sự lặp lại | — | **Thêm thẻ học**; tự phát hiện cần dò mẫu lặp (để sau) |
 
@@ -170,3 +170,5 @@ Chỉnh sau khi đo:
 - **Nhóm người:** người đứng sát nhau bị tách người gộp thành một vùng, nên quy tắc theo vùng người không dùng được. Đổi sang **đầu từ khung xương** (trang WebView trả mọi khung xương, tới 6 người): mắt các người chênh ≤ 0,35 × cỡ người (thân vai → hông) là thẳng hàng; không đủ 2 khung xương thì quay về vùng người. Khớp **6/8** ảnh nhóm có nhãn tay (sai: ảnh gia đình chỉ dò được 2/4 người; bưu thiếp cũ mặt quá nhỏ, không nhận xét).
 - **Người quá nhỏ** trong cảnh rộng (ảnh "1x" của nhiếp ảnh gia): model không thấy người, app không nhận xét (không sai, chỉ im).
 - Nhãn nhiếp ảnh gia lỏng hơn quy tắc: vài ảnh ghi "1/3" có người gần giữa khung (0,46).
+
+**Đo lại (29/11/2026, composition-critic v0.14.0, 1.553 khung cắt):** chung 93% (2.710/2.903); Quy tắc 1/3 99%, Selfie 99%, Lấp đầy khung 98%, Góc thấp 91% (136/150, bằng trước khi thêm hướng dẫn Góc thấp), Đặt ở giữa 86%. Dòng mới "mặt bị cắt" (Selfie) chưa có khung cắt đáp án riêng trong bộ đo này. **Khớp chân đã ra ngoài khung:** khung cắt giữa cẳng chân thì 24/41 ảnh model không còn thấy cổ chân nào; khung cắt đúng ngang cổ chân thì model thường kéo khớp vào trong ảnh.

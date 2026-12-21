@@ -2,7 +2,7 @@
  * Trạng thái của Camera, nhớ qua các lần mở app (expo-sqlite/kv-store, ghi đồng bộ nên đọc lại
  * được ngay khi khởi động, không nháy giá trị mặc định).
  *
- * - Cài đặt camera: flash, kỹ thuật bố cục (gồm cả lưới, design.md §6.15), thước, hẹn giờ, tỉ lệ khung.
+ * - Cài đặt camera: flash, bố cục (gồm cả lưới, design.md §6.15), thước, hẹn giờ, tỉ lệ khung.
  * - Pose đang dùng + điều khiển nhanh: độ hiện, lật ngang (business-flow §4.4).
  * - Vị trí cột công cụ pose (design.md §6.1): mép trái / phải và độ cao trong khung ngắm.
  * - Placement theo từng pose (BR-10): lưu riêng một khóa mỗi pose, chỉ ghi khi nhấc tay.
@@ -60,6 +60,7 @@ type Actions = {
   setOpacity: (v: number) => void;
   toggleMirror: () => void;
   setTechnique: (t: TechniqueId) => void;
+  clearComposition: () => void;
   setFlash: (f: FlashMode) => void;
   setTimer: (s: TimerSec) => void;
   toggleRailCollapsed: () => void;
@@ -109,6 +110,7 @@ export const useCameraStore = create<State & Actions>()(
       setOpacity: (v) => set({ opacity: Math.min(1, Math.max(0, v)) }),
       toggleMirror: () => set((s) => ({ mirrored: !s.mirrored })),
       setTechnique: (technique) => set({ technique }),
+      clearComposition: () => set({ technique: 'off' }),
       setFlash: (flash) => set({ flash }),
       setTimer: (timer) => set({ timer }),
       toggleRailCollapsed: () => set((s) => ({ railCollapsed: !s.railCollapsed })),
@@ -116,11 +118,15 @@ export const useCameraStore = create<State & Actions>()(
     }),
     {
       name: 'camera',
-      version: 6,
+      version: 8,
       storage: syncStorage,
       // v1 lưu độ hiện là mức 0/1/2; v2 lưu giá trị 0..1 và vị trí cột công cụ.
       migrate: (old, version) => {
-        const o = (old ?? {}) as Partial<State> & { opacityLevel?: 0 | 1 | 2; grid?: string };
+        const o = (old ?? {}) as Partial<State> & {
+          opacityLevel?: 0 | 1 | 2;
+          grid?: string;
+          scene?: unknown;
+        };
         // Lưới cũ ('3' / '4': trước v4 và ở v5) thành dòng Lưới của bảng Bố cục khi chưa chọn
         // kỹ thuật nào khác.
         const grid = o.grid;
@@ -128,6 +134,8 @@ export const useCameraStore = create<State & Actions>()(
         if (!isTechnique(o.technique)) o.technique = 'off';
         if (o.technique === 'off' && grid === '3') o.technique = 'grid';
         if (o.technique === 'off' && grid === '4') o.technique = 'grid4';
+        // v8: bỏ bố cục phụ (Đường chân trời / Đường dẫn); kỹ thuật cũ đó thành Tắt ở trên.
+        delete o.scene;
         if (version < 2) {
           const { opacityLevel, ...rest } = o;
           return {

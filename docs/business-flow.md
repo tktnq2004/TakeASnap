@@ -127,7 +127,7 @@ Bản cũ giật vì mọi cử chỉ chồng lên nhau. Bản mới quyết đ�
 | Đổi camera | sau / trước | Camera trước: preview soi gương, ảnh lưu không soi gương (theo cài đặt) |
 | Flash | tắt / bật / tự động | Dùng flash gốc của camera, không dùng đèn pin |
 | Bố cục (thay nút Lưới, Phase 5) | tắt / lưới 3×3 / lưới 4×4 / một kỹ thuật bố cục ([§6](#6-chức-năng-3--trợ-lý-bố-cục)) | Mỗi lúc một lớp kẻ; vẽ trong vùng ảnh thật sẽ được lưu |
-| Thước cân bằng | bật / tắt | Đổi sang màu nhấn khi máy lệch dưới 1° |
+| Thước cân bằng | bật / tắt | Vạch giữa màu nhấn khi máy còn lệch; lệch dưới 1° thì đổi trắng và rung nhẹ một lần (quá 1,5° mới tính là lệch lại). Cầm ngang thì "thẳng" là đỉnh máy nằm ngang (phiếu Phase 5b mục 26.1, 27.4) |
 | Tỉ lệ khung | 3:4 / 9:16 / 1:1 | Khung ngắm hiển thị đúng vùng ảnh sẽ được lưu |
 | Hẹn giờ | tắt / 3 s / 10 s | Cho người chụp tự đặt máy |
 | Zoom | 4 nút nhanh 0,5 · 1× · 2 · 3; giữ và kéo ngang trên cụm nút thì thành thước 0,5×–5×, bước 0,1, thả tay về lại 4 nút (Phase 4) + pinch ngoài pose | Dưới 1× chỉ có trên iPhone có ống góc rộng (đổi ống qua `selectedLens`); camera trước và Android bắt đầu từ 1×. Số hiển thị là ước lượng vì `expo-camera` không cho đọc zoom tối đa thật |
@@ -147,7 +147,7 @@ Bản cũ giật vì mọi cử chỉ chồng lên nhau. Bản mới quyết đ�
 
 - **Ảnh vừa chụp**: ô nhỏ bên trái nút chụp hiện ảnh mới nhất. Chạm vào mở màn **Xem ảnh vừa chụp**: các ảnh chụp trong lần mở app này, vuốt ngang để xem ảnh trước, có nút Chia sẻ và Xóa (xóa khỏi album, có xác nhận). Chưa chụp ảnh nào thì ô trống và không bấm được. Phase 5 thêm **nhận xét bố cục** cho từng ảnh ([§6.5](#65-nhận-xét-sau-khi-chụp)).
 - **Phản hồi khi chụp**: mỗi lần bấm là một lần chớp màn và rung nhẹ.
-- **Chụp liên tục** (Phase 4): bấm tiếp được ngay khi camera chụp xong, không đợi cắt và lưu. Bấm lúc camera đang chụp thì app nhớ **một** lần bấm và chỉ chụp nếu camera xong trong 0,25 s; không có hàng chờ lần bấm, nên camera không còn chớp sau khi người dùng đã ngừng bấm. Đổi camera giữa lúc chụp thì bỏ lần bấm đang chờ, đợi ảnh đang chụp xong rồi mới đổi; camera mới báo sẵn sàng mới chụp được. Ảnh được cắt và lưu vào album ở nền, từng ảnh một, ngay khi chụp. Trong lúc bấm liên tục, ô ảnh vừa chụp giữ ảnh cũ; ngừng bấm (khoảng 0,35 s) và lưu xong thì ảnh mới nhất bay vào ô, rung báo đã lưu. Tối đa 8 ảnh đang chờ; bấm thêm khi đang đầy thì bỏ qua. Lưu lỗi thì báo một lần sau đợt chụp theo [§10.3](#103-thông-báo-lỗi).
+- **Chụp liên tục** (Phase 4): bấm tiếp được ngay khi camera chụp xong, không đợi cắt và lưu. Bấm lúc camera đang chụp thì app nhớ **một** lần bấm và chỉ chụp nếu camera xong trong 0,25 s; không có hàng chờ lần bấm, nên camera không còn chớp sau khi người dùng đã ngừng bấm. Đổi camera giữa lúc chụp thì bỏ lần bấm đang chờ, đợi ảnh đang chụp xong rồi mới đổi; camera mới báo sẵn sàng mới chụp được. Ảnh được cắt và lưu vào album ở nền, từng ảnh một, ngay khi chụp. Trong lúc bấm liên tục, ô ảnh vừa chụp giữ ảnh cũ; ngừng bấm (khoảng 0,35 s) và lưu xong thì ô hiện ảnh mới nhất, rung báo đã lưu (không còn ảnh bay vào ô, phiếu Phase 5b lần 8, mục 16.4). Tối đa 8 ảnh đang chờ; bấm thêm khi đang đầy thì bỏ qua. Lưu lỗi thì báo một lần sau đợt chụp theo [§10.3](#103-thông-báo-lỗi).
 
 ---
 
@@ -233,7 +233,7 @@ Nguyên tắc: quy tắc bố cục là **gợi ý, không phải luật**. Nghi
 
 Chỉ những kỹ thuật dùng được trên điện thoại và có người trong ảnh. 19 kỹ thuật: 12 có hướng dẫn trên camera (10 kỹ thuật đánh số + nhóm người + lấp đầy khung), đường dẫn có lớp kẻ, 6 chỉ có thẻ học. Phiếu Phase 5 lần 8 thêm lấp đầy khung, cân bằng, sự lặp lại và mở rộng hậu cảnh, chiều sâu, điểm nhìn theo bảng 12 nguyên tắc người dùng gửi (composition.md §7). Góc thấp, selfie, khoảng cách – ống kính và ánh sáng không hẳn là quy tắc bố cục mà là mẹo chụp người bằng điện thoại; giữ lại vì giúp ảnh có người đẹp hơn.
 
-Đường chân trời và đường dẫn chia hai mức: **đơn giản** ở Phase 5 (lớp kẻ để người dùng tự xếp cảnh theo, app không dò cảnh), **nâng cao** ở Phase 5a (app dò đường thẳng trong ảnh, §6.9).
+**Đường chân trời và đường dẫn đã bỏ khỏi Camera (2026-11-26, người dùng chốt: tiêu chí không tốt thì bỏ hẳn, không làm tiếp).** Bộ dò chân trời / đường dẫn (Phase 5a) và bộ tìm trời không còn trong app; hai kỹ thuật chỉ còn thẻ học (§6.6, không có nút Chụp thử). Phần Phase 5 / 5a / 5b về hai kỹ thuật này dưới đây giữ lại làm lịch sử.
 
 | # | Kỹ thuật | App kiểm tra | Gợi ý ví dụ | Nguồn dữ liệu |
 |---|---|---|---|---|
@@ -243,33 +243,30 @@ Chỉ những kỹ thuật dùng được trên điện thoại và có người
 | 4 | Khoảng phía nhìn | Phía người đang nhìn / đi tới còn chỗ | "Chừa chỗ phía người đang nhìn" | Hướng mặt, vai |
 | 5 | Không sát mép | Người không chạm mép khung | "Người đang sát mép trái" | Khung người |
 | 6 | Cỡ cảnh, không cắt khớp | Mép khung không đi qua cổ, khuỷu, cổ tay, gối, cổ chân | "Đang cắt ngang gối, lùi ra hoặc cắt ở đùi" | 33 khớp |
-| 7 | Máy thẳng, đường chân trời (đơn giản) | Máy không nghiêng trái / phải; lớp kẻ hai đường ngang 1/3 để tự đặt chân trời lên một đường | "Nghiêng 3°" | Cảm biến |
-| 8 | Góc thấp kéo chân | Máy hạ thấp, ngửa lên, thấy cả chân | "Hạ máy ngang hông, ngửa lên nhẹ" | Cảm biến, khớp, zoom |
-| 9 | Selfie | Camera trước cao hơn mắt một chút | "Giơ máy cao hơn mắt một chút" | Cảm biến, camera trước |
+| 7 | Máy thẳng | Máy không nghiêng trái / phải (thước cân bằng; bước đầu của Ở giữa). Lớp kẻ chân trời đã bỏ (2026-11-26) | "Nghiêng 3°" | Cảm biến |
+| 8 | Góc thấp kéo chân | Camera sau, máy thẳng, ống kính ngửa 6–35°, thấy cả người, chân thấp trong khung (hướng dẫn liên tục từ lần 22, §6.10) | "Hạ máy ngang hông, ngửa lên nhẹ" | Cảm biến, khung xương, vùng người |
+| 9 | Selfie | Camera trước, máy thẳng, máy nhìn xuống mặt 6–35°, khung không cắt mặt, mặt không quá to (hướng dẫn liên tục từ lần 22, §6.10) | "Giơ máy cao hơn mắt, chúc xuống mặt" | Cảm biến, mắt, vùng người |
 | 10 | Khoảng cách, ống kính | Mặt quá to khi đang ở 0,5× / 1× | "Đứng xa ra và dùng 2× để mặt không méo" | Cỡ mặt, zoom |
 | + | Nhóm người | Các đầu không cùng một độ cao | "Cho một người ngồi xuống hoặc đứng lên bậc" | Đỉnh đầu từng người |
-| + | Lấp đầy khung | Người cao từ 70% khung hoặc chiếm từ 30% diện tích | "Tiến lại gần để người lấp đầy khung"; nhận xét có khung cắt ôm sát người | Khung người |
-| + | Đường dẫn (đơn giản) | Không dò cảnh: lớp kẻ hai đường chéo hội tụ về một giao điểm 1/3 để người dùng tự xếp đường đi, hàng rào, cầu thang dẫn tới người; người ở điểm hội tụ thì đạt như quy tắc 1/3 | "Đưa người vào điểm hội tụ" | Mắt, khung người |
+| + | Lấp đầy khung | Vùng người chiếm từ 45% khung, đỉnh đầu sát mép trên, mép khung không cắt ngang khớp; người đứng đâu ngang khung cũng được (lần 21) | "Tiến lại gần để người lấp đầy khung", "Chúc máy xuống để bớt khoảng trống trên đầu"; nhận xét có khung cắt ôm sát người | Vùng người, mắt, vai, khớp |
 
-**Chỉ có thẻ học, chưa tự phát hiện:** hậu cảnh gọn (vật "mọc" sau đầu, chân trời cắt cổ: tự phát hiện ở Phase 5a), khung trong khung, tiền cảnh và chiều sâu, ánh sáng, cân bằng (cần nhận ra vật khác ngoài người), sự lặp lại (cần dò mẫu lặp).
+**Chỉ có thẻ học, chưa tự phát hiện:** đường chân trời và đường dẫn (bỏ khỏi Camera 2026-11-26), hậu cảnh gọn (vật "mọc" sau đầu, chân trời cắt cổ), khung trong khung, tiền cảnh và chiều sâu, ánh sáng, cân bằng (cần nhận ra vật khác ngoài người), sự lặp lại (cần dò mẫu lặp).
 
 ### 6.3 Luồng chính
 
 ```mermaid
 flowchart TD
-    CAM[Camera] -- "Nút Bố cục" --> PICK[Chọn kỹ thuật<br/>tự chọn · tắt · lưới 3×3 / 4×4 · 1/3 · giữa · chân trời · đường dẫn · góc thấp · selfie · nhóm]
-    PICK -- "Tự chọn (Phase 5b)" --> AUTO[Model trên máy nhìn khung cảnh<br/>đoán kỹ thuật hợp, người dùng đổi được]
-    AUTO --> GUIDE
+    CAM[Camera] -- "Nút Bố cục" --> PICK[Chọn bố cục<br/>tắt · lưới 3×3 / 4×4 · 1/3 · giữa · lấp đầy · góc thấp · selfie · nhóm]
     POSE[Chọn pose mẫu] -- "kỹ thuật gắn với pose" --> PICK
     PICK --> GUIDE[Lớp bố cục trên khung ngắm<br/>đường kẻ + chấm đích]
-    GUIDE --> SENSE{Kỹ thuật cần<br/>phân tích người?}
-    SENSE -- "Không (máy thẳng, selfie…)" --> HINT[Gợi ý từ cảm biến<br/>tức thì]
-    SENSE -- "Có" --> CHECK{Chạm Kiểm tra bố cục?<br/>Phase 5a}
-    CHECK -- "Có" --> ANALYZE[Chụp lặng một ảnh<br/>→ người, mắt, khớp, đường thẳng]
-    ANALYZE --> HINT
-    CHECK -- "Không" --> SHOOT
-    HINT --> OK{Đã đạt?}
-    OK -- "Chưa" --> HINT
+    GUIDE --> SENSE{Bố cục có hướng dẫn<br/>và đã có bộ tách người?}
+    SENSE -- "Không" --> SENSOR[Lớp kẻ + gợi ý từ cảm biến]
+    SENSOR --> SHOOT
+    SENSE -- "Có" --> ANALYZE[Hướng dẫn liên tục, §6.10:<br/>chụp lặng → người, mắt, khớp, góc máy]
+    ANALYZE --> HINT[Một câu cho bước đang làm]
+    HINT --> OK{Đạt mọi bước?}
+    OK -- "Chưa" --> ANALYZE
+    OK -- "Hết lượt nhắc" --> SHOOT
     OK -- "Rồi" --> GREEN[Đường kẻ xanh + rung nhẹ]
     GREEN --> SHOOT[Chụp]
     SHOOT --> REVIEW[Xem ảnh vừa chụp<br/>nhận xét + khung cắt gợi ý]
@@ -282,9 +279,12 @@ flowchart TD
 - **Không nhảy**: gợi ý chỉ hiện khi tình trạng giữ ổn định khoảng 0,5 s, và chỉ đổi sang gợi ý khác khi gợi ý cũ đã hết.
 - **Đạt**: đường kẻ chuyển màu nhấn, rung nhẹ một lần, dòng gợi ý biến mất.
 - **Không thấy người**: chỉ còn gợi ý từ cảm biến; không báo lỗi.
-- Gợi ý từ cảm biến (máy thẳng, góc thấp, selfie) chạy tức thì trên UI thread.
-- **Không theo dõi người liên tục** (cổng Phase 5 Bước 3 không đạt: Expo Go chỉ lấy được ảnh bằng cách chụp thật; cỡ thật 1,2 lần / giây và nóng máy, cỡ nhỏ thì đổi sang cỡ thật lúc bấm chụp mất ~1 s và nháy).
-- **Kiểm tra bố cục (Phase 5a):** người dùng chạm nút thì app chụp lặng một ảnh, khoảng 1 s sau hiện nhận xét trên khung ngắm vài giây (khung người, chấm mắt, đường tìm được, một dòng gợi ý theo thứ tự ưu tiên ở trên). Chỉnh xong thì chạm lại. Bấm chụp lúc đang kiểm tra thì chụp ngay. Phase 5 chỉ có nhận xét sau khi chụp (§6.5).
+- Gợi ý từ cảm biến chạy tức thì trên UI thread. **Góc thấp, Selfie** (từ lần 22): chưa có bộ tách người thì viên cảm biến nói góc máy và "Đạt góc thấp" / "Đạt góc selfie" như Phase 5; đã có bộ tách người thì hướng dẫn liên tục lo góc máy, ngoài lúc hướng dẫn viên cảm biến chỉ còn câu máy nghiêng và câu sai camera (để không báo Đạt hai lần).
+- **Sai camera:** chọn Selfie khi đang camera sau thì app **tự đổi sang camera trước** rồi hướng dẫn. Góc thấp trên camera trước thì hiện viên **"Đổi sang camera sau để chụp góc thấp"**, không chụp kiểm tra; đổi sang đúng camera thì hướng dẫn tự bắt đầu. Đang Selfie mà người dùng tự đổi về camera sau thì dừng và nhắc "Đổi sang camera trước để selfie". Sai camera thì **nút cạnh cụm zoom không làm gì**: không rung, không chạy hướng dẫn, không hỏi tải bộ tách người (sửa sau QA lần 22, 2026-12-21); viên đổi camera vẫn hiện.
+- **Cầm máy ngang / lộn ngược** (2026-11-28, phiếu Phase 5b lần 17, bước 1): app khóa màn hình dọc và mọi bố cục mới tính cho khung dọc. Ngưỡng cách cầm (2026-11-28, phiếu lần 20, sau mục 25.4): từ dọc (hoặc lộn ngược) đỉnh máy nghiêng quá 60° mới là cầm ngang; từ ngang phải lệch quá 50° mới đổi, tức về dưới 40° so với dọc là dọc lại, quá 140° là lộn ngược (trước đây về dưới 30° mới là dọc). Khoảng 40–60° giữ cách cầm cũ nên không nhấp nháy. Một ngưỡng dùng chung cho viên cầm dọc, khung ngang và ảnh lưu. Cầm lộn ngược (mọi bố cục trừ Tắt), hoặc cầm ngang với bố cục chưa có khung ngang hay camera trước (xem dòng dưới), thì hiện viên **"Cầm máy dọc để dùng bố cục"** giữa khung, xoay theo cách cầm cho đọc được; hướng dẫn liên tục tạm dừng (không chụp kiểm tra, giờ nhắc và hết hạn dời theo lúc tạm dừng) rồi làm tiếp khi cầm dọc lại; nút hướng dẫn cạnh cụm zoom không chạy. Nút chụp vẫn chụp.
+- **Khung ngang** (2026-11-28, phiếu lần 18, bước 2): cầm ngang (±90°) với **Lưới 3×3, Lưới 4×4, Quy tắc 1/3, Ở giữa** (thêm lần 20), **Lấp đầy khung** (thêm lần 21), **Nhóm người** và **camera sau** thì khung ngắm dọc trên màn hình là khung ngang của cảnh: ảnh chụp lặng cắt theo cách cầm và xoay cho đứng (máy đã xoay ảnh ngang thì đổi vùng cắt, ảnh còn dọc thì cắt rồi xoay), luật bố cục giữ nguyên, đo trên khung ngang; đường kẻ, dải đích, viên chữ, mũi tên vẽ trong một lớp xoay ngược cách cầm nên đứng đúng chiều cảnh (`Turned`). Đổi cách cầm giữa chừng thì hướng dẫn làm lại từ bước đầu; lớp vẽ mới bắt đầu ở góc cũ rồi xoay về góc mới trong `motion.rotate` (góp ý mục 26.2; thước cân bằng không xoay vì đã đi liền theo cảm biến). Thước cân bằng, câu nghiêng máy và bước **máy thẳng** của Ở giữa tính "thẳng" theo cách cầm: cầm ngang thì đỉnh máy nằm ngang là thẳng (trước lần 20 bước này của hướng dẫn dùng góc thô nên cầm ngang không bao giờ đạt). Ảnh lưu: khung 3:4 giữ nguyên ảnh camera (đã ngang đúng chiều, mục 25.8); khung 1:1, 9:16 cắt theo cách cầm (9:16 thành ảnh 16:9). Ảnh lưu như app Camera của máy: cảnh đứng, đủ vùng khung; album hiện ảnh nằm trong màn hình dọc, xoay máy ngang thì ảnh bung ra như lúc chụp (mục 26.9, người dùng giữ cách này). Góc thấp, Selfie, camera trước và cầm lộn ngược vẫn báo "Cầm máy dọc để dùng bố cục". Mô phỏng khung ngang 4:3: Nhóm 565 ảnh, làm theo tay yên đạt trung vị 5 lượt như khung dọc, không đổi chiều; 1/3 (1202 ảnh có trọng tâm vùng người) đạt 92% số lần chạy (khung dọc 87%), không đổi chiều. Ở giữa (lần 20, ảnh có mặt nạ người, camera sau, làm theo tay yên): khung ngang đạt 83,9% số lần chạy (7179 lần; khung dọc 72,1% trên 8095 lần), đổi chiều 0 lần (khung dọc 1), Đạt mà mắt đã ra khỏi khung 0,10% (khung dọc 0,26%), trung vị 9 lượt cả hai; bộ 2202 ảnh không mặt nạ: đạt 96,4% cả hai khung, không đổi chiều. Lấp đầy (lần 21, cùng mô phỏng như khung dọc ở §6.10): khung ngang 4:3 đạt 82,8% số lần chạy (4144 lần; khung dọc 77,9%), tự dừng 3,3% (khung dọc 2,5%), không đổi chiều, không lần nào "Tiến lại gần" rồi "Lùi ra", Đạt mà mép qua khớp 0.
+- **Không theo dõi người liên tục không giới hạn** (cổng Phase 5 Bước 3 không đạt: Expo Go chỉ lấy được ảnh bằng cách chụp thật; cỡ thật 1,2 lần / giây và nóng máy, cỡ nhỏ thì đổi sang cỡ thật lúc bấm chụp mất ~1 s và nháy). Từ Phase 5b (2026-11-23, người dùng chốt) có **hướng dẫn liên tục có giới hạn** (§6.10): chạy tới khi đạt, người dùng dừng, cảnh không áp được, hoặc hết 3 lần nhắc không tiến bộ ở một bước + 10 s.
+- **Kiểm tra một ảnh (Phase 5a) đã bỏ (2026-11-29, lần 22).** Trước đây chạm nút thì app chụp lặng một ảnh và hiện nhận xét vài giây; chỉ còn Góc thấp, Selfie dùng, nay hai bố cục này có hướng dẫn liên tục nên không còn bố cục nào cần. Nút cạnh cụm zoom (vẫn gọi là nút Kiểm tra bố cục trong tài liệu) giờ chỉ **dừng** hoặc **chạy lại** hướng dẫn; chưa có bộ tách người thì hỏi tải, tải xong chạy hướng dẫn.
 
 ### 6.5 Nhận xét sau khi chụp
 
@@ -296,27 +296,46 @@ flowchart TD
 
 Ảnh chụp khi đang tắt bố cục hoặc chỉ bật Lưới 3×3 / 4×4 thì không có nhận xét (lưới chỉ để căn khung; phiếu Phase 5 lần 9: các dòng chung ở chế độ lưới sai nhiều).
 
+**Lấp đầy chấm cùng luật với hướng dẫn liên tục** (lần 21, composition-critic v0.13.0, §6.10), để Đạt lúc ngắm thì nhận xét không nói ngược:
+
+- "Người chiếm gần hết khung" / "Người còn nhỏ, tiến lại gần hoặc zoom vào" theo diện tích vùng người 45% (không còn nhánh cao 70%).
+- Đỉnh đầu: "Đỉnh đầu sát mép trên, ngửa máy lên để không cắt đỉnh đầu" theo đỉnh đầu đoán từ mắt, thay dòng chung "Đầu chạm mép trên, lùi ra…". Thừa khoảng trên đầu khi đỉnh vùng người cách mép trên quá 0,10 khung, thay dòng chung đo theo mắt.
+- Cắt khớp nói **tiến lại gần**, không lùi ra (lùi ra thì người nhỏ lại): "Mép dưới gần ngang gối, tiến lại gần để cắt ở giữa đùi", "Mép ảnh cắt ngang khuỷu tay, tiến lại gần để mép khung không cắt ngang khớp".
+- Khung cắt gợi ý ôm sát người khi người còn nhỏ hoặc thừa khoảng trên đầu; chỉ có dòng đỉnh đầu thì không gợi ý khung cắt (cắt lại không đưa đỉnh đầu đã mất vào ảnh được).
+- Các dòng chung về chiều ngang (khoảng phía nhìn, sát mép trái / phải) giữ nguyên dù Lấp đầy không đo chỗ ngang: là lời khuyên chụp chung. Mô phỏng: 1,7% lần Đạt khung dọc có một dòng như vậy.
+
+**Góc thấp, Selfie** (lần 22, composition-critic v0.15.0):
+
+- Góc thấp: "Thấy cả bàn chân" / "Mất bàn chân, lùi ra hoặc hạ máy để lấy cả chân"; **không** nói "Thừa khoảng trên đầu" (khoảng trống phía trên là chủ ý: trời, kiến trúc).
+- Selfie: "Mắt ở nửa trên ảnh" / "Mặt thấp quá, giơ máy cao hơn mắt", thêm "Mép ảnh cắt mặt, duỗi tay xa hơn để lấy cả mặt" theo cùng luật với bước không cắt mặt của hướng dẫn.
+- Selfie **không** nói "Thừa khoảng trên đầu" và "Mép ảnh cắt ngang khuỷu tay" (người dùng quyết định, 2026-12-21): hướng dẫn không đo khoảng trên đầu, còn khuỷu tay thường là tay cầm máy. Ảnh vừa cắt khuỷu tay vừa cắt cổ tay thì cũng không nói dòng cổ tay.
+- **Còn lệch với hướng dẫn:** Selfie không hướng dẫn chỗ đặt mắt (mục 15.7), nên Đạt lúc ngắm mà nhận xét vẫn có thể bảo "Mặt thấp quá". Mô phỏng ảnh cận (3.954 lần Đạt): 22,5% có ít nhất một dòng chưa đạt, trước khi bỏ hai dòng trên là 43,3% (còn lại 8% mặt thấp, 7% cắt ngang gối, 5% cắt ngang cổ tay); ảnh thử phần lớn không phải selfie thật nên số trên điện thoại có thể khác. Góc thấp: 11%, chủ yếu là khuỷu / cổ tay.
+
 ### 6.6 Thẻ học
 
-- Mỗi kỹ thuật (16) một thẻ: tên, một hình đúng và một hình sai cạnh nhau có lớp bố cục (Phase 5: hình vẽ đơn giản; ảnh thật thay sau), 2–3 câu (là gì, khi nào dùng, khi nào nên phá lệ), nút **Chụp thử** mở Camera với kỹ thuật đó bật sẵn.
-- Thẻ của kỹ thuật chưa tự phát hiện vẫn có nút Chụp thử, mở Camera với lưới phù hợp.
+- Mỗi kỹ thuật (16) một thẻ: tên, một hình đúng và một hình sai cạnh nhau có lớp bố cục (Phase 5: hình vẽ đơn giản; ảnh thật thay sau), 2–3 câu (là gì, khi nào dùng, khi nào nên phá lệ), nút **Chụp thử** mở Camera với kỹ thuật đó bật sẵn, làm như chọn trong bảng Bố cục: có hướng dẫn thì bắt đầu ngay, Selfie tự đổi sang camera trước (lần 22).
+- Thẻ của kỹ thuật chưa tự phát hiện vẫn có nút Chụp thử, mở Camera với lưới phù hợp. Riêng thẻ máy thẳng / chân trời và thẻ đường dẫn không có nút Chụp thử (hai bố cục đã bỏ khỏi Camera, 2026-11-26).
 - Chỗ đặt: tab thứ ba "Bố cục" trong Thư viện, sau "Pose mẫu" và "Pose của bạn"; bảng Bố cục trên Camera có lối "Học các kỹ thuật" mở thẳng tab này (design §6.15).
 
 ### 6.7 Đi cùng pose
 
 - Chọn pose **không** tự bật kỹ thuật (bỏ sau phiếu Phase 5 lần 1: không cần thiết); người dùng tự chọn trong bảng Bố cục.
-- Phase 5 chưa phân tích ảnh camera: chấm đích 1/3 và điểm hội tụ của đường dẫn đặt ở giao điểm trên gần mắt người mẫu của pose nhất; chưa có pose thì hiện hai giao điểm trên. Chỉ giao điểm trên vì nhận xét Quy tắc 1/3 chấm mắt theo đường 1/3 trên.
-- Thả pose trên khung ngắm thì mắt người mẫu dính theo kỹ thuật đang chọn (rung nhẹ khi dính): 1/3 và đường dẫn chỉ dính vào **giao điểm** khi mắt ở gần (không dính riêng một đường); đặt ở giữa dính trục dọc giữa.
+- Phase 5 chưa phân tích ảnh camera: chấm đích 1/3 đặt ở giao điểm trên gần mắt người mẫu của pose nhất; chưa có pose thì hiện hai giao điểm trên. Chỉ giao điểm trên vì nhận xét Quy tắc 1/3 chấm mắt theo đường 1/3 trên.
+- Thả pose trên khung ngắm thì mắt người mẫu dính theo kỹ thuật đang chọn (rung nhẹ khi dính): 1/3 chỉ dính vào **giao điểm** khi mắt ở gần (không dính riêng một đường); đặt ở giữa dính trục dọc giữa.
 - Pose của bạn (tạo từ ảnh) không gắn kỹ thuật; app gợi ý theo cỡ cảnh của pose.
 
 ### 6.8 Giới hạn của bản v1
 
 - Toàn bộ phân tích chạy trên máy, không gửi ảnh đi đâu; không dùng AI trên cloud.
 - App không biết ảnh "đẹp", chỉ biết ảnh có theo kỹ thuật đang chọn hay không.
-- Phase 5: người dùng tự chọn kỹ thuật; đường chân trời và đường dẫn chỉ có lớp kẻ, app không dò cảnh. Dò đường thẳng trong ảnh là Phase 5a (§6.9), tự đoán kỹ thuật bằng model là Phase 5b (§6.10); mỗi phần có cổng quyết định riêng, không đạt thì giữ bản Phase 5.
-- Lúc ngắm có gợi ý từ cảm biến; phân tích người lúc ngắm chỉ khi chạm **Kiểm tra bố cục** (Phase 5a, §6.4), không theo dõi liên tục (cổng Phase 5 Bước 3 không đạt).
+- Khung ngang chỉ có ở Lưới, 1/3, Ở giữa, Lấp đầy, Nhóm với camera sau; bố cục khác cầm ngang thì báo "Cầm máy dọc để dùng bố cục" (§6.4).
+- Người dùng tự chọn kỹ thuật. App không dò cảnh (đường chân trời, đường dẫn đã bỏ 2026-11-26); tự đoán kỹ thuật bằng model (Phase 5b) không đạt cổng.
+- Lúc ngắm có gợi ý từ cảm biến; phân tích người lúc ngắm chỉ trong **hướng dẫn liên tục có giới hạn** (Phase 5b, §6.10); không bao giờ chạy nền không giới hạn.
+- Góc thấp không đo được **máy cao bao nhiêu** so với người, chỉ đo góc ngửa và chỗ đứng của người trong khung; Selfie đo góc máy, không đo máy có cao hơn mắt thật không.
 
-### 6.9 Dò đường chân trời và đường dẫn (Phase 5a)
+### 6.9 Dò đường chân trời và đường dẫn (Phase 5a, đã bỏ 2026-11-26)
+
+**Đã bỏ khỏi app** cùng bố cục phụ (§6.10). Mục này giữ lại làm lịch sử.
 
 Nâng bản đơn giản của Phase 5 (lớp kẻ cố định) thành app tự tìm đường trong ảnh. Không đạt cổng quyết định ở roadmap Phase 5a thì giữ lớp kẻ cố định.
 
@@ -337,6 +356,92 @@ Một model nhỏ do dự án tự huấn luyện nhìn khung cảnh và đoán 
 - Độ tin cậy dưới ngưỡng thì không đoán: giữ kỹ thuật đang dùng, hoặc chỉ hiện lưới 3×3.
 - Model chạy trên máy trong WebView đang có (MediaPipe ImageClassifier), tải một lần như gói pose (BR-13), ảnh không rời máy (BR-03).
 - Không đạt cổng quyết định ở roadmap Phase 5b thì không có dòng Tự chọn; app giữ chọn tay như Phase 5.
+- **Kết quả (2026-11-22): không đạt cổng** (hai vòng, lựa chọn đầu đúng ~60% trên ảnh người duyệt), nên app không có dòng Tự chọn và không có dòng gợi ý kỹ thuật sau khi chụp. Mục này giữ lại để ghi ý định ban đầu.
+- **Vòng 3:** thay "Tự chọn" bằng **gợi ý 2 kỹ thuật**. Đo trên 213 ảnh người dùng gán mù: 73,2% ảnh có gợi ý hợp (tính cả "Khác"), **trượt cổng 75%** 1,8 điểm; hơn luật hình học 6 điểm. Chỉ gợi ý kỹ thuật (bỏ "Khác", cách app dùng): 84,8% trên 171 ảnh người dùng thấy có kỹ thuật hợp. **Người dùng quyết định vẫn đưa vào dạng thử nghiệm (2026-11-23)**, ghi rõ là trượt cổng.
+
+**Đổi hướng (2026-11-23, người dùng chốt; thay luồng "gợi ý 2 kỹ thuật" vừa ghi).** Gợi ý cả 1/3, Ở giữa, Lấp đầy không giúp được nhiều: chọn giữa chúng một phần là sở thích, và ảnh không nói được nên chọn cái nào. Cái người mới chụp thật sự thiếu là **biết di chuyển máy thế nào** để đạt bố cục.
+
+**Bỏ bố cục phụ (2026-11-26, người dùng chốt).** Ngày 2026-11-23 app có thêm **bố cục phụ** theo cảnh (Đường chân trời, Đường dẫn), bật cùng bố cục chính, dùng bộ dò Phase 5a và bộ tìm trời. Người dùng bỏ hẳn với tiêu chí: **không tốt thì bỏ luôn, không làm tiếp** (bộ dò một mình chỉ đúng ~25% chân trời, điểm hội tụ gần như ngẫu nhiên). App chỉ còn **một bố cục** mỗi lúc; bảng Bố cục một nhóm; bảng Mở thêm không còn hàng Bố cục phụ; gói trời đã tải ở máy cũ tự xóa khi mở app.
+
+
+- "AI" của tính năng: các model trên máy **nhìn người** (tách người, khung xương, mặt, mắt); **bộ quy tắc hình học** dịch kết quả nhìn được thành thao tác. Không dùng model học để chọn thao tác: không có dữ liệu, và phép tính chính xác hơn, giải thích được.
+
+**Bắt đầu hướng dẫn:** chọn bố cục (1/3, Ở giữa, Lấp đầy, Nhóm; Góc thấp, Selfie từ lần 22) trong bảng Bố cục hoặc bấm Chụp thử ở thẻ học → **hướng dẫn liên tục** bắt đầu (cần bộ tách người; chưa có thì chỉ bật lớp kẻ như Phase 5). Ảnh đầu tiên kiểm tra cảnh **áp được** không (bảng dưới); không thì báo ngay một dòng (ví dụ "Không tìm thấy người") rồi dừng, lớp kẻ giữ nguyên. Sai camera (Góc thấp trên camera trước, Selfie trên camera sau) thì không chạy (§6.4). **Nút Kiểm tra bố cục** (hiện khi đang bật bố cục có hướng dẫn, tức mọi bố cục trừ Tắt và hai kiểu Lưới): đang hướng dẫn thì là nút dừng; không hướng dẫn thì là phím tắt **chạy lại hướng dẫn** của bố cục đang bật (phiếu Phase 5b lần 1: đạt rồi muốn hướng dẫn lại không phải tắt bố cục rồi bật lại). Sai camera thì nút này không làm gì (§6.4). **Dòng giới thiệu** của bố cục (chừng 4 s sau khi chọn, ở chỗ dòng gợi ý) chỉ hiện trước lần hướng dẫn đầu: bố cục đang bật đã có một lần hướng dẫn thì sau viên Đạt, "Đã dừng hướng dẫn" hay viên tự dừng, dòng này không hiện lại, tới khi đổi bố cục (sửa sau QA lần 22, 2026-12-21: dòng giới thiệu hiện lại sau viên kết thúc đọc như một câu bảo mới; Selfie còn trùng câu của bước góc máy).
+
+**Chỉ tiêu chí cốt lõi (phiếu Phase 5b lần 7, mục 15.7, người dùng chốt 2026-11-26).** Mỗi bố cục chỉ hướng dẫn tiêu chí làm nên bố cục đó; không ép **mắt lên đường 1/3 trên** ở bố cục nào (kể cả các bố cục làm sau): mắt ở đâu tuỳ cỡ cảnh và người dùng muốn lấy bao nhiêu cảnh (chụp cận mắt quanh đường trên; toàn thân thấp hơn; người ngồi có khi quanh đường dưới), đúng như composition.md §1 ("quy tắc là gợi ý") và A3 (ảnh rộng có cảnh được phá lệ). Nhận xét sau khi chụp bỏ dòng "mắt trên / xa đường 1/3"; khung cắt gợi ý chỉ căn ngang (composition-critic v0.10.0). Thẻ học 1/3, Ở giữa viết lại theo ý này.
+
+**Hướng dẫn liên tục:**
+
+- App tự chụp lặng và phân tích khoảng 1 lần / giây.
+- Làm **từng tiêu chí theo thứ tự** (mỗi tiêu chí là một **bước**, trên viên có "Bước 2/3"); không có số độ, số cm.
+- **Đưa người / mắt tới đích: một dòng, chỉ bảo người chụp** (phiếu Phase 5b lần 3, mục 11.5): gộp hai cách làm cùng chiều của người chụp, một mũi tên, rồi **tên đường đích**: "← Đi/xoay máy qua trái để người đứng cột phải" (camera sau: bước sang trái hay xoay máy sang trái thì người trên khung đều dịch sang phải). Gọi đường kẻ là **cột trái / phải / trên / dưới** theo khung ngắm, không nói "1/3". Camera trước: "Xoay máy qua trái để người đứng cột phải", **cùng chiều** camera sau (phiếu lần 4, mục 12.1.5), chỉ nói xoay: đưa máy ngang thì nền sau lưng người tự chụp đổi theo (mục 12.5.1). Không bảo người mẫu di chuyển. Tiêu chí khác: một câu "hành động + kết quả": "Tiến lại gần để người lấp đầy khung".
+- **Dải đích đứng yên** (cách C, góp ý phiếu lần 7 mục 15.7: chấm, mũi tên nhảy vì app chỉ biết người ở đâu sau mỗi lần chụp, khoảng 1 s): đường đích đỏ và dải đỏ mờ đúng bằng vùng đạt, **không đổi chỗ theo người**, không vẽ mũi tên trên dải: chiều chỉ ở icon đầu câu "xoay máy qua …" (phiếu lần 9: bạn chọn kiểu 6 trong 10 kiểu, mũi tên trên dải trông giả). Khung ngắm chạy realtime nên người dùng nhìn người trên màn hình và dời máy cho người vào dải; vào dải là đủ. Đang đúng chờ xác nhận thì dải màu nhấn. **Không vẽ gì theo vị trí người** (khung người, chấm mắt, chấm đích, mũi tên). Không dùng con quay để đo góc.
+- **Chỉ chụp kiểm tra khi máy đứng yên:** con quay (realtime) cho biết máy đang dời hay yên. Máy yên 0,4 s thì chụp kiểm tra (lần sau cách 1 s); dời mãi không yên thì vẫn kiểm tra sau 5 s để không kẹt (phiếu lần 8, mục 16.1.3: chụp lúc máy đang dời làm khung ngắm giật một cái; xoay chậm chừng 5°/s vẫn tính là đang dời). Ảnh chụp lúc máy yên khớp với khung ngắm người dùng đang thấy, và ít lần chụp hơn nên đỡ nóng. Câu chữ đổi theo mỗi lần kiểm tra; tới dải: viên "Đúng rồi, giữ yên máy".
+- **Không nhảy bước** (phiếu Phase 5b lần 1: câu đổi trước khi kịp làm): một tiêu chí chỉ tính đạt khi đúng **2 lượt liền**; qua bước thì viên xanh "Đạt: <tiêu chí>" khoảng 1 s rồi mới tới câu sau. Mất người một lượt (dò hụt) thì bỏ qua lượt đó. Mất người hai lượt liền thì viên chỉ báo "Không tìm thấy người" (phiếu lần 8, mục 16.4), thấy lại thì tiếp bước đang làm. **Vào sâu trong ngưỡng** (phiếu lần 5, mục 13.1.4–13.1.5: mắt nằm sát ngưỡng thì rung tay một lượt đã cho qua): tiêu chí chưa đạt phải lệch dưới 0,7 ngưỡng mới tính là đúng (máy thẳng đọc cảm biến nên dùng cả ngưỡng); lệch giữa 0,7 và 1 ngưỡng thì vẫn nói thao tác. **Lượt không đo được** một tiêu chí (mắt lúc thấy lúc không): tiêu chí đang làm giữ kết quả cũ, không coi là xong; mắt nằm ở phần dưới khung người (bắt nhầm, ví dụ ở bàn tay) thì bỏ qua lượt đó. **Không thấy mặt** (người quay lưng, phiếu lần 6, mục 14.2.4; ảnh thác nước người dùng gửi): khung xương nhìn từ sau lưng đoán mắt / tai, có khi lấy nhầm bàn tay dang ra. Độ cao mắt lấy theo **đầu trên mặt nạ người** (composition-critic v0.9.0: đỉnh đầu + 0,62 bề ngang đầu; đo trên 364 khung một người có mặt: lệch mắt thật trung vị 0,019, 80% dưới 0,061 khung); mắt / tai của khung xương chỉ dùng khi nằm gần mốc đầu (cao hơn tới 0,12, thấp hơn tới 0,05). Bộ dò mặt thấy mặt thì dùng mắt. Không có mốc đầu (đầu chạm mép trên) thì như trước: mắt / tai khung xương, không có thì bỏ bước mắt.
+- **Tiêu chí đã đạt vẫn được giữ:** làm tiêu chí sau mà tiêu chí trước vỡ (tiến lại gần làm người lệch ngang) thì quay lại tiêu chí đó. Chỉ tính là vỡ khi lệch quá 1,5 lần ngưỡng, nên rung tay không làm câu nhảy qua lại. **Mỗi tiêu chí báo Đạt một lần** (sửa sau QA lần 22, 2026-12-21): trong một lần hướng dẫn, tiêu chí vỡ rồi đạt lại thì không hiện viên "Đạt: …" và không rung qua bước lần nữa, chỉ sang câu của bước sau (có thể rung nhẹ như mọi câu mới). Trước đó Góc thấp tiến ↔ lùi báo "Đạt: thấy cả người" 5 lần trong 24 s. Lần đạt đầu của mỗi tiêu chí và "Đạt <bố cục>" cuối như cũ.
+- **1/3: cột đích chốt ở lượt đầu** (phía người đang nhìn; chưa biết người nhìn về đâu thì **cột phải**, phiếu lần 12, mục 20.5: chủ thể bên phải thuận mắt người xem; trước đây là cột gần nhất). Chốt theo hướng nhìn thì chỉ đổi khi thấy người nhìn về phía kia 2 lượt (lượt không đoán được hướng không tính, không xóa số đếm); chốt theo cột mặc định thì lượt đầu tiên thấy hướng nhìn là đổi theo (phiếu Phase 5b lần 2, mục 10.3.1). **Cột theo phiếu** (phiếu lần 9, mục 17.8–17.10: một lượt đoán sai hướng nhìn là chốt cột sai; lần 8, mục 16.4: nhìn gần thẳng thì cột đổi liên tục): mỗi lượt thấy hướng nhìn cộng phiếu về phía đó (quay đầu rõ, độ quay lưới mặt từ 0,2 hoặc khung xương: 2 phiếu; quay nhẹ: 1 phiếu), tổng giữ trong ±3; tổng âm là cột phải. Sang cột trái: **lượt đầu** thấy nhìn phải là sang ngay (chưa hiện câu nào nên không thành đổi chiều), **giữa chừng** thì tổng phải tới 3, tức ít nhất 2 lượt thấy nhìn phải (mô phỏng ảnh lần 11: một lượt khung xương đoán nhầm "nhìn phải" giữa chừng là sang cột trái rồi kẹt ở đó). Còn lại giữ cột đang có. **Cột chưa theo hướng nhìn** (chưa có phiếu, hoặc có phiếu nhìn phải nhưng chưa đủ rời cột phải) thì bước cột cần **3 lượt đúng liền** thay vì 2 (phiếu lần 10, mục 18.1: đưa người vào cột gần là Đạt trước khi app kịp thấy người nhìn về chính cột đó). **Chỗ người cho 1/3** đo bằng trọng tâm phần trên vùng người như Ở giữa (lần 9: mắt / mũi lúc thấy lúc không, có lượt khung xương bắt nhầm đỉnh núi, câu đổi trái phải mỗi lượt). Khung xương chỉ được nhận khi mắt / mũi nằm trong vùng một người (composition-critic). **Người rộng hơn khung** (phần trên của người phủ từ 90% bề ngang khung: nằm, dang tay, cận quá): xoay máy không đưa được người tới đường đích nên câu là "Lùi ra" (1/3 và Ở giữa; mô phỏng lần 12: trước đây câu xoay mãi rồi tự dừng, Ở giữa báo Đạt dù đầu đã ra ngoài khung). **Người đứng xa** (phiếu lần 8, mục 16.2.2): ảnh chụp lặng 512 điểm ảnh, đầu chỉ vài chục điểm nên bộ dò mặt hay không thấy, không biết hướng nhìn thì cột rơi về cột mặc định (lúc đó là cột gần nhất, thường là cột người đang nhìn vào). Giờ ở 1/3, ảnh nhỏ không thấy mặt thì app cắt vùng đầu (theo mũi, mắt, tai của khung xương; không có thì đỉnh vùng người) từ **ảnh cỡ thật** vẫn còn trong bộ nhớ, thu về 320 điểm ảnh và dò lại (thêm một lần gọi WebView, chỉ khi cần). Vùng cắt gồm cả đầu và vai (2,2 lần vùng đầu, dời xuống); không thấy mặt (mặt nghiêng hẳn, phiếu lần 11) thì lấy hướng nhìn từ khung xương của vùng cắt. Ảnh không ghi ra file, không gửi đi đâu.
+- **Hướng nhìn** (composition-critic v0.7.0): có mặt của người chính thì theo **lưới điểm mặt** (chóp mũi so với hai mép mặt; lưới mặt dò trên vùng đầu phóng to nên đo được cả người đứng xa, phiếu lần 2 mục 10.3: camera sau, người xa, tai của khung xương nhiễu); không có mặt thì theo đầu của khung xương (mũi so với hai tai), không thấy tai thì theo vai. Đo trên máy tính: 157 ảnh người đứng xa thu về 512 px, lưới mặt không lần nào ngược chiều với tai; bộ đo luật nhận xét (cùng dữ liệu) nhận ra "thiếu chỗ phía người nhìn" 79% → 93%, không dòng nào tệ đi.
+- Máy thẳng (cảm biến) trước (Ở giữa, Góc thấp, Selfie), rồi **góc máy** (cảm biến; Góc thấp, Selfie), rồi các tiêu chí của bố cục. Góc máy đọc từ cảm biến trọng lực đúng lúc chụp lặng, không theo dõi liên tục bằng con quay; vào phải trong hẳn khoảng, đã đạt thì rung ra ngoài tới 2° vẫn giữ.
+- **Chống đổi qua lại** (lần 22, luật chung cho mọi bố cục): quay lại một bước đã làm với thao tác **ngược** thao tác vừa nói (tiến ↔ lùi, ngửa ↔ chúc, trái ↔ phải…) đủ **2 lần** mà chưa tới được bước xa hơn thì tính như hết lượt nhắc: còn **10 s** rồi dừng. Tới bước xa hơn thì đếm lại; lệch nhỏ đi thật thì bỏ hạn; đang đúng chờ xác nhận thì không dừng. Lần quay lại kiểu này không rung. Trước đó hai câu "Tiến lại gần" và "Lùi ra" có thể thay nhau mãi vì mỗi lần đổi câu là một câu mới, không bao giờ bị nhắc. Mô phỏng 1/3, Ở giữa, Lấp đầy, Nhóm: kết quả y như khi không có luật này.
+- Chỉ chữ và chỉ dẫn trên màn hình, không đọc thành tiếng.
+
+| Bố cục | Áp được khi | Tiêu chí theo thứ tự |
+|---|---|---|
+| 1/3 | Có 1 người | ① người trên cột 1/3 (phía người đang nhìn còn chỗ) → ② không cắt khớp. Không có bước mắt (phiếu lần 7, mục 15.7: mắt ở đâu tuỳ cỡ cảnh) |
+| Ở giữa | Có 1 người | ① máy thẳng → ② người trên trục giữa (**trọng tâm phần trên vùng người**, composition-critic v0.8.0, như nhận xét sau khi chụp). Không có bước mắt (phiếu lần 7, mục 15.7). Cầm ngang (camera sau): cùng hai bước trên khung ngang 4:3, máy thẳng so với cách cầm (§6.4, phiếu lần 20) |
+| Lấp đầy khung | Có 1 người | Đo cỡ và mép, **không đo người đứng đâu ngang khung**, không đo máy nghiêng (Ở giữa thì ngược lại: máy thẳng và trục giữa, cỡ nào cũng được; lần 21, sau góp ý 23.8). ① **vùng người chiếm từ 45% khung** ('Tiến lại gần để người lấp đầy khung'; bỏ nhánh "cao từ 70% khung": người toàn thân đứng giữa cao 75% mà chỉ chiếm ~18% khung đạt cả hai bố cục) → ② **khoảng trên đầu**: đỉnh đầu ra ngoài thì 'Ngửa máy lên để không cắt đỉnh đầu'; đỉnh vùng người cách mép trên quá 0,10 khung thì 'Chúc máy xuống để bớt khoảng trống trên đầu' (qua bước: "Đạt: khoảng trên đầu vừa đủ") → ③ **mép khung không cắt ngang khớp** (mép dưới qua gối, cổ chân; mép bên qua khuỷu, cổ tay): 'Tiến lại gần để mép khung không cắt ngang khớp' (cho mép vào giữa đùi, bắp tay; lùi ra thì vỡ bước ①). Cắt ngang ngực, eo, đùi, bắp tay được. **Đỉnh đầu ra ngoài** khi vùng người chạm mép trên mà đỉnh đầu đoán từ mắt không còn trong khung từ **0,12 khung** (trước lần 21 chỉ cần trong khung: chụp cận mất một vai thì đỉnh đầu đoán thấp hơn thật, ~6% lần Đạt trong mô phỏng cắt đỉnh đầu thật). Đỉnh đầu đoán: trên mắt 0,6 bề ngang vai, không thấy vai thì 2,6 khoảng hai mắt, ít nhất 0,15 khung (mô phỏng 2026-11-27: theo đỉnh vùng người thì tay giơ, mũ chạm mép làm app bảo ngửa máy mãi). Vùng người chạm mép mà đầu đoán còn đủ trong khung (tay giơ, mũ, tóc) thì không bảo ngửa; không thấy mắt (quay lưng) thì theo đỉnh vùng người. Khoảng trên đầu đo theo đỉnh vùng người (tay giơ, mũ làm khoảng này nhỏ hơn thật, chỉ dễ đạt hơn). Cầm ngang (camera sau): cùng ba bước trên khung ngang 4:3 (§6.4, lần 21) |
+| Góc thấp (lần 22) | Camera sau, cầm dọc, có 1 người | ① máy thẳng (nghiêng dưới 3°) → ② **góc ngửa** của ống kính 6–35° → ③ **thấy cả người**: hai cổ chân thấy rõ, cao hơn 0,92 khung và cách mép bên ít nhất 0,04 (không thấy gót / mũi chân bên đó thì 0,10); gót, mũi chân thấy được không ra ngoài; vùng người không chạm mép trên. Không có khung xương thì không bao giờ Đạt → ④ **chân sát mép dưới**: điểm thấp nhất của bàn chân cách mép dưới tới 0,12 khung. Câu chọn theo chỗ còn trống (bảng dưới). **Lối ra ở bước ④:** tiến lại gần bị chặn (đầu hoặc mép bên hết chỗ) mà góc ngửa đã trên 27° thì cho qua dù chân còn xa mép dưới, nên viên ghi "Đạt: chân thấp trong khung", không ghi "sát mép dưới" |
+| Selfie (lần 22) | Camera trước, cầm dọc, thấy rõ hai mắt (không thấy hai lượt liền: "Không tìm thấy người") | ① máy thẳng → ② **góc máy** nhìn xuống mặt 6–35° → ③ **không cắt mặt**: đỉnh đầu, cằm, hai bên mặt đoán từ mắt đều trong khung, vùng người (tóc, mũ) không chạm mép trên → ④ **mặt không quá to**: khoảng hai mắt tới 0,13 **bề ngang cảm biến** (khung 3:4, 1:1: bề ngang khung; khung 9:16 chỉ giữ 3/4 bề ngang cảm biến nên tới chừng 0,17 bề ngang khung), mọi tỉ lệ khung cùng một tầm tay (sửa 2026-12-21; trước đó đo theo bề ngang khung nên 9:16 phải duỗi xa hơn chừng 1,33 lần, quá tầm tay). Không có bước đặt mắt (mục 15.7) |
+| Nhóm người | Có nhóm người: từ 2 vùng người, 2 đầu hoặc 2 khung xương thấy hai vai; hoặc một vùng người chạm mép trái / phải (có thể người bên cạnh bị cắt, vùng người dính làm một: bảo lùi ra trước; đang làm mà 2 lượt liền chỉ thấy một người thì dừng, "chưa thấy nhóm"; phiếu lần 16, mục 24.2) | ① cả nhóm trong khung, không ai sát mép trái / phải ('Lùi ra') → ② không cắt đầu ai ('Ngửa máy lên') → ③ nhóm ở giữa. **Bề ngang nhóm tính cả khung xương** (composition-critic v0.12.0, `figures`; mô phỏng Nhóm 2026-11-28: bộ tách người gộp người nhỏ hơn 2% ảnh vào người gần nhất mà không nới khung, nên khung người hụt người trong nhóm, app báo Đạt khi người đó còn bị cắt). **Đỉnh đầu từng người** theo khung xương: trên mắt / tai 0,6 bề ngang vai; không thấy đầu thì trên vai 0,9 bề ngang vai; vùng người phủ người đó mà đỉnh còn trong khung thì tin vùng người |
+
+| Lệch | Câu hướng dẫn (ví dụ) |
+|---|---|
+| Máy nghiêng | "Nghiêng máy sang trái cho máy thẳng" / "Nghiêng máy sang phải …" (cảm biến; phiếu lần 5, mục 13.1.1: nói trái / phải thay cho chiều kim đồng hồ) |
+| Người lệch ngang | "Đi/xoay máy qua trái để người đứng cột phải" (muốn người dịch sang phải thì đi hoặc xoay máy qua trái; camera trước: "Xoay máy qua trái", cùng chiều, chỉ xoay) |
+| Người quá nhỏ, quá to | "Tiến lại gần để người lấp đầy khung" / "Lùi ra để thấy cả nhóm" |
+| Thừa khoảng trên đầu (Lấp đầy) | "Chúc máy xuống để bớt khoảng trống trên đầu" |
+| Mép khung qua khớp (Lấp đầy) | "Tiến lại gần để mép khung không cắt ngang khớp" (1/3: "Lùi ra …") |
+| Góc thấp: chưa ngửa / ngửa quá | "Hạ máy ngang hông, ngửa lên nhẹ" / "Ngửa máy ít lại một chút" |
+| Góc thấp: chân bị cắt, trên đầu còn đủ chỗ, góc ngửa từ 18° (`SENSOR.lowMin` 6° + `GUIDE.lowTiltLess` 12°: chừa một lần xoay nhanh; từ 2026-12-21, trước đó 10°) | "Ngửa máy ít lại để thấy cả chân" |
+| Góc thấp: đầu chạm mép trên, dưới chân còn chỗ, góc ngửa tới 27° | "Ngửa máy lên thêm để không cắt đầu" |
+| Góc thấp: cắt cả đầu lẫn chân; bàn chân ra mép bên; không thấy cổ chân mà vùng người chạm mép trái / phải; chân bị cắt mà góc ngửa dưới 18° | "Lùi ra để thấy cả người" |
+| Góc thấp: chân còn xa mép dưới | "Tiến lại gần để chân sát mép dưới"; tiến nữa là cắt đầu / chân thì "Ngửa máy lên thêm để chân sát mép dưới" |
+| Selfie: máy chưa nhìn xuống / nhìn xuống dốc quá | "Giơ máy cao hơn mắt, chúc xuống mặt" / "Hạ máy xuống một chút" |
+| Selfie: khung cắt mặt, tóc hoặc mũ chạm mép trên | "Duỗi tay xa hơn để không cắt mặt" |
+| Selfie: mặt to quá (máy gần) | "Duỗi tay xa hơn để mặt không méo" |
+| Người to hơn khung, đầu đã ra ngoài (khung người chạm cả hai mép, không thấy mắt, mũi, vai) | Không biết người đứng đâu: "Lùi ra …" thay cho câu ngang (1/3 và Ở giữa) |
+
+**Đo Lấp đầy trên máy tính (lần 21, 2026-11-29).** Tĩnh, 1977 ảnh một người: đạt bước cỡ 1307 → 494 ảnh, ảnh vùng người dưới 25% khung mà đạt 342 → 0; ảnh đạt Ở giữa (999) mà cũng đạt mọi bước tĩnh của Lấp đầy 654 → 106. Mô phỏng 1764 ảnh, khung dọc 3:4, camera sau, làm theo tay yên, 7200 lần chạy; người chụp ảo tiến lại gần thì giữ người trong khung, khớp còn thấy tới 0,05 ngoài khung: Đạt 77,9% (trước lần 21: 91%, luật dễ hơn và mô phỏng đơn giản hơn), tự dừng 2,5%, dừng vì chạm mép ảnh gốc 18,4% (mô phỏng không ngửa / chúc ra ngoài ảnh gốc được; gần nửa số này là ảnh gốc đã cắt đỉnh đầu; bỏ các lần này thì Đạt 95,4%), đổi chiều 0, "Tiến lại gần" rồi "Lùi ra" 0. Lúc Đạt: diện tích vùng người p5 0,458; đỉnh vùng người cách mép trên ≤ 0,10 ở 100% lần Đạt; mép qua khớp 0 (mô hình gối khó hơn: 1,9%); vùng người bị mép trên cắt 15,4% lần Đạt, phần lớn là tay, mũ, tóc (xem 16 khung: không khung nào cắt rõ đỉnh đầu người chính, 2 khung sát). Diện tích lúc Đạt p5 0,458 dưới trung vị của Ở giữa (0,503), nhưng số này của Ở giữa là cỡ khung bắt đầu của mô phỏng (Ở giữa không đổi cỡ người), không phải cách hai bố cục khác nhau; số ảnh chồng nhau ở trên mới là phép đo đó. **Chưa đo được:** zoom bằng hai ngón phóng quanh giữa khung nên người đứng lệch bị đẩy ra mép (mô phỏng kiểu này tự dừng 14%); thỉnh thoảng câu đổi qua lại giữa "Tiến lại gần" và "Ngửa máy lên" tới khi hết giờ (0,5% lần chạy khung dọc, 2,9% khung ngang). Thử trên điện thoại ở phiếu lần 21.
+
+**Đo Góc thấp, Selfie trên máy tính (lần 22, 2026-11-29).** Mô phỏng trên ảnh thật, người chụp ảo làm theo câu:
+
+| | Góc thấp, tay yên | Góc thấp, làm nhanh (12° mỗi lượt) | Selfie, tay yên |
+|---|---|---|---|
+| Ảnh · số lần chạy | 377 ảnh toàn thân · 1270 | như bên | 858 ảnh cận · 4024 |
+| Đạt | 96,3% | 69,1% | 98,3% |
+| Câu đổi chiều | 0 | 11,4% | 0 |
+| Đạt sai (chân, đầu hoặc mặt thật bị cắt) | 0 | 0,1% | 0,4% |
+| "Tiến lại gần" rồi "Lùi ra" | 1,3% | 10,2% | không có câu tiến |
+| Tự dừng | 3,0% | 29,7% | 0,7% |
+| Số lượt tới Đạt (trung vị) | 10 | 7 | 15 |
+
+- Góc thấp, nếu model **không thấy** khớp vừa ra ngoài khung: Đạt sai 1,8% thay vì 0, đều là bàn chân bị cắt. Chạy luật trên 53 ảnh thật cắt đúng ngang cổ chân: 3 ảnh vẫn qua bước thấy cả người (model kéo khớp vào trong ảnh).
+- Góc thấp, lúc Đạt chân cách mép dưới trung vị 0,085 khung; 17,4% số lần Đạt cách trên 0,2, đều qua lối ra ở bước ④. Mô phỏng dựng theo hình học thật (người 1,7 m đứng trên nền phẳng) không gặp trường hợp này: cách xa nhất 0,12.
+- **Góc thấp ngửa sẵn nhiều, chân ra ngoài hẳn (sửa 2026-12-21):** model không còn thấy cổ chân nên không đo được chân cách bao xa. Khi đó, vùng người chạm mép dưới, trên đầu còn trống hơn 0,25 khung (`GUIDE.lowTiltBlind`) và máy ngửa từ 14° (nay 18° và vùng người không chạm mép trái / phải, mục dưới) thì nói "Ngửa máy ít lại để thấy cả chân"; không thì "Lùi ra". Dựng theo hình học thật (người 1,7 m, nền phẳng), bắt đầu ngửa 30–35°: tới Đạt 45–56 / 56 lần tùy tay xoay chậm hay nhanh (trước khi sửa 9–20 / 56), không lần nào Đạt sai. Bảng trên đo trước bản sửa này; chạy lại từng cặp trên cùng ảnh, cùng khung đầu thì tay yên không đổi (1230 / 1270), tay nhanh 860 → 862. **Còn yếu:** mỗi lần xoay tới 8° thì bắt đầu ở 35° vẫn có 7 / 20 lần tự dừng. Kiểm lại trên 27.523 khung cắt từ ảnh thật, biết hai lỗi nhẹ: cổ chân bị **mép trái / phải** che mà trên đầu còn trống nhiều thì nói "Ngửa máy ít lại" trước, ngửa bớt tới 14° mới nói "Lùi ra" (1,4% số khung luật này chạy; đã sửa, mục dưới); **váy dài che hết bàn chân** thì "để thấy cả chân" không làm được, bố cục này vẫn không Đạt như trước.
+- **Góc thấp sửa sau QA lần 22 (2026-12-21, phiếu lần 23):** (1) không thấy cổ chân mà vùng người chạm mép trái / phải (cổ chân có thể khuất ở mép bên, ngửa ít lại không đưa vào được) thì nói "Lùi ra để thấy cả người" ngay, không nói "Ngửa máy ít lại" trước. (2) Chỉ nói "Ngửa máy ít lại" khi máy ngửa từ 18° (`SENSOR.lowMin` 6° + `GUIDE.lowTiltLess` 12°; trước đó 10° khi thấy cổ chân, 14° khi không thấy), tức một lần ngửa bớt quá tay 12° vẫn còn trong bước góc ngửa; không thì "Lùi ra" (cũng đưa chân lên). Chạy lại từng cặp trên ảnh thật (cùng ảnh, cùng khung đầu, khớp còn thấy tới 0,05 ngoài khung, 1270 lần chạy mỗi kiểu): tay yên Đạt 96,9% như trước, không đổi chiều; tay nhanh (12° mỗi lượt) Đạt 67,9% → 80,2%, câu đổi chiều 11,7% → 10,4%, tự dừng 30,9% → 18,6%, không thêm lần Đạt sai nào (tay yên, tay run vẫn 1 / 1270 như trước, tay nhanh 0). Tester đo lại độc lập ra cùng số; 1/3, Ở giữa, Nhóm, Lấp đầy, Selfie 3:4 cho kết quả y như trước. Dựng hình học (người 1,7 m, nền phẳng): số lần chạy đổi chiều từ 3 lần trở lên khi xoay 8–12° mỗi lượt giảm từ 24–47 xuống 0–6 mỗi ô; đổi lại người xoay rất chậm (2° mỗi lượt) bắt đầu ngửa dốc 30–35° mất 1–6 lần Đạt trên chừng 120. Váy dài hoặc người đứng sau bàn: vẫn không Đạt (bố cục cần thấy bàn chân). Người dùng chưa có người đứng mẫu nên các dòng Góc thấp chưa thử trên điện thoại; người dùng chốt chất lượng gần đạt là đủ, không cần đạt hết (2026-12-21).
+- Selfie: 15 lượt vì có bốn bước và mô phỏng duỗi tay từng chút; làm nhanh thì 9 lượt. Bộ 23 ảnh selfie: Đạt 99,2%, Đạt sai 0.
+- Mô phỏng trên ảnh phẳng không đo được độ cao máy, phối cảnh chân dài, méo mặt khi máy gần. Thử trên điện thoại ở phiếu lần 22.
+
+**Dừng:**
+
+- **Đạt** mọi tiêu chí (giữ 2 lượt liền): rung, "Đạt <bố cục>", lớp kẻ xanh, dừng. Chạm nút Kiểm tra bố cục để hướng dẫn lại.
+- **Nhắc**: chỉ tính một lần nhắc khi khoảng lệch **không nhỏ đi** so với lượt trước (đứng yên hoặc làm ngược); người đang làm theo thì không bị tính. Hai lần nhắc cách nhau ít nhất khoảng 2 s. **Mỗi bước nhắc tối đa 3 lần** (phiếu Phase 5b lần 2, mục 10.6.1; sang bước khác thì đếm lại); sau lần nhắc thứ 3 còn **10 s**; vẫn chưa đạt thì dừng và báo phần đã đạt: "Đạt: người trên đường 1/3. Chưa đạt: mắt trên đường 1/3". Không có giới hạn tổng; để máy xuống hoặc không làm theo thì app tự dừng sau khoảng 16 s, máy không nóng.
+- Ảnh đầu tiên cho thấy cảnh không áp được: dừng ngay (ở trên).
+- Người dùng chạm nút đang hướng dẫn, tắt hoặc đổi bố cục, rời Camera: dừng.
+- **Đổi camera** (sửa sau QA lần 22, 2026-12-21): đang hướng dẫn (người dùng chưa dừng, chưa kết thúc) thì hướng dẫn **chạy lại từ bước đầu** trên camera mới, mọi bố cục (1/3, Ở giữa, Lấp đầy, Nhóm, Góc thấp, Selfie; trước đó chỉ Góc thấp, Selfie, các bố cục khác dừng hẳn). Vòng hướng dẫn đợi camera mới sẵn sàng rồi mới chụp kiểm tra. Hướng dẫn người dùng đã dừng hoặc đã kết thúc (Đạt, tự dừng, cảnh không áp được) thì không tự chạy, trừ Góc thấp / Selfie vừa đổi sang đúng camera (tự bắt đầu như trước). Camera mới sai với bố cục (Selfie sang camera sau, Góc thấp sang camera trước) thì dừng và hiện viên đổi camera.
+- Bấm chụp lúc đang hướng dẫn thì chụp ngay; hướng dẫn chạy tiếp sau khi chụp.
+
+Model và ảnh ở trên máy (BR-03). Nhận xét sau khi chụp (§6.5) chấm theo bố cục đang bật.
 
 ---
 
@@ -390,7 +495,7 @@ Mở bằng nút bánh răng trên Camera (thay cho màn thử nghiệm hiện t
 | BR-01 | Ảnh chụp ở chức năng 1 **không bao giờ** kèm overlay. Overlay chỉ để hướng dẫn |
 | BR-02 | Ảnh lưu vào album "SnapShot" đúng tỉ lệ khung đang chọn. Vùng ảnh lưu trùng đúng vùng thấy trên khung ngắm |
 | BR-03 | Mọi xử lý ảnh (tách người, phân tích bố cục) chạy **hoàn toàn trên máy**. Ảnh không bao giờ được gửi đi. Kết nối mạng duy nhất là tải bộ tách người (BR-13) |
-| BR-13 | Bộ tách người được tải **một lần** khi dùng chức năng lần đầu: gói pose (~42 MB) khi tạo pose từ ảnh lần đầu, hoặc khi gợi ý bố cục cần phân tích người lần đầu (dùng chung gói này); gói `sky` (tìm vùng trời cho chân trời, ~3,9 MB, Phase 5a) khi bấm Kiểm tra bố cục ở Đường chân trời lần đầu (hỏi trước, có thể bỏ qua); gói `composition` (model tự chọn kỹ thuật, ~5 MB, Phase 5b) khi dùng Tự chọn lần đầu. Tải xong thì lưu vĩnh viễn và chạy offline. Pose mẫu đã tách sẵn nên không cần tải |
+| BR-13 | Bộ tách người được tải **một lần** khi dùng chức năng lần đầu: gói pose (~42 MB) khi tạo pose từ ảnh lần đầu, hoặc khi gợi ý bố cục cần phân tích người lần đầu (dùng chung gói này); gói `sky` (tìm vùng trời cho chân trời, ~3,9 MB, Phase 5a) đã bỏ 2026-11-26 (máy cũ tự xóa khi mở app); gói `composition` (model tự chọn kỹ thuật, ~5 MB, Phase 5b) khi dùng Tự chọn lần đầu. Tải xong thì lưu vĩnh viễn và chạy offline. Pose mẫu đã tách sẵn nên không cần tải |
 | BR-04 | Bố cục chỉ là gợi ý: không chặn nút chụp, không chấm ảnh "đúng / sai". Ảnh lưu **không bao giờ** kèm lớp bố cục (như BR-01) |
 | BR-05 | Mỗi lúc chỉ một gợi ý trên khung ngắm; gợi ý chỉ hiện khi tình trạng giữ ổn định khoảng 0,5 s |
 | BR-06 | Một pose phải có ít nhất một vùng người chiếm từ 2% diện tích ảnh trở lên. Nhỏ hơn thì báo "Người trong ảnh quá nhỏ" |
@@ -497,7 +602,6 @@ stateDiagram-v2
 stateDiagram-v2
     [*] --> Off: bố cục tắt
     Off --> Guide: chọn kỹ thuật
-    Guide --> SensorHint: kỹ thuật chỉ cần cảm biến
     Guide --> NeedPack: cần phân tích người, chưa có bộ tách
     NeedPack --> Analyzing: tải xong
     NeedPack --> SensorHint: không tải (chỉ còn gợi ý cảm biến)

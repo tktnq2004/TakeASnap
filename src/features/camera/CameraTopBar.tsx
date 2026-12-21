@@ -102,7 +102,13 @@ export function CameraTopBar({ top, open, onToggleOpen, onSettings, onCompositio
             badge={technique === 'grid' ? '3' : technique === 'grid4' ? '4' : undefined}
           >
             {!isGrid(technique) && (
-              <TechniqueIcon kind={technique} width={18} height={22} ink={color.camInk} accent={color.camInk} />
+              <TechniqueIcon
+                kind={technique}
+                width={18}
+                height={22}
+                ink={color.camInk}
+                accent={color.camInk}
+              />
             )}
           </BarButton>
           <BarButton

@@ -21,6 +21,7 @@ import {
 } from 'react-native-gesture-handler';
 import Animated, {
   type SharedValue,
+  useAnimatedProps,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
@@ -29,10 +30,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { downloadPack, isPackReady } from '@/engine/models/modelStore';
-import { POSE_PACK, packBytes, SKY_PACK } from '@/engine/models/packs';
+import { POSE_PACK, packBytes } from '@/engine/models/packs';
 import { CameraLayer, ULTRA_WIDE_LENS } from '@/features/camera/CameraLayer';
 import {
   clearPlacement,
@@ -50,8 +52,16 @@ import {
   saveToAlbum,
   type Shot,
 } from '@/features/camera/capture';
-import { ASPECTS, previewRect, type Rect, viewfinderRect } from '@/features/camera/frame';
+import {
+  ASPECTS,
+  previewRect,
+  type Rect,
+  type Turn,
+  viewfinderRect,
+} from '@/features/camera/frame';
+import { Turned } from '@/features/camera/Turned';
 import { LevelGuide } from '@/features/camera/FrameGuides';
+import { useHold } from '@/features/camera/useHold';
 import { containSize, hitOverlay } from '@/features/camera/overlayHit';
 import { PoseOverlay } from '@/features/camera/PoseOverlay';
 import { useSessionPhotos } from '@/features/camera/sessionPhotos';
@@ -59,14 +69,26 @@ import { ToolRail } from '@/features/camera/ToolRail';
 import { trashTransform } from '@/features/camera/trash';
 import { nextZoomFactor, ULTRA_WIDE_FACTOR } from '@/features/camera/zoom';
 import { ZoomControl, zoomChipsWidth, zoomControlHeight } from '@/features/camera/ZoomControl';
-import { CheckOverlay } from '@/features/composition/CheckOverlay';
+import { GuideEndPill, GuideOverlay } from '@/features/composition/GuideOverlay';
+import { bandOf, isGuidedMain } from '@/features/composition/guidance';
 import { CompositionGuide } from '@/features/composition/CompositionGuide';
-import { CompositionHint, HintPill } from '@/features/composition/CompositionHint';
+import {
+  CompositionHint,
+  HintPill,
+  HoldPortraitPill,
+} from '@/features/composition/CompositionHint';
 import { CompositionSheet } from '@/features/composition/CompositionSheet';
 import type { Pt } from '@/features/composition/guides';
-import type { TechniqueId } from '@/features/composition/techniques';
+import { takePick } from '@/features/composition/pick';
+import {
+  cameraFits,
+  guideAfterFlip,
+  landscapeOk,
+  pickAction,
+  type TechniqueId,
+} from '@/features/composition/techniques';
 import { anchorOnFrame, poseAnchor, snapPlacement, snapTargets } from '@/features/composition/snap';
-import { CHECKABLE, useLayoutCheck } from '@/features/composition/useLayoutCheck';
+import { useLiveGuide } from '@/features/composition/useLiveGuide';
 import { getPose } from '@/features/pose/repository';
 import type { Pose } from '@/features/pose/types';
 import { type Placement, useTransformGesture } from '@/gestures/useTransformGesture';
@@ -137,6 +159,8 @@ function CameraBody() {
 
   const [root, setRoot] = useState({ width: 0, height: 0 });
   const [facing, setFacing] = useState<'back' | 'front'>('back');
+  // Bản ref của `facing`: đổi camera có thể chạy từ vòng chụp (closure của lần render cũ).
+  const facingRef = useRef<'back' | 'front'>('back');
   const [lenses, setLenses] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   // Bản ref của `ready` cho vòng chụp (chạy qua nhiều lần render).
@@ -167,16 +191,12 @@ function CameraBody() {
   const [countdown, setCountdown] = useState<number | null>(null);
   // Ảnh vừa chụp: ảnh mới nhất đã lưu trong lần mở app này; chạm để mở màn Xem ảnh vừa chụp.
   const savedPhoto = useSessionPhotos((s) => s.photos[s.photos.length - 1]?.uri ?? null);
-  // Trong lúc chụp liên tục, ô ảnh giữ nguyên ảnh cũ ('' = trống); ngừng chụp thì ảnh mới nhất
-  // bay vào ô rồi ô lại đi theo danh sách ảnh đã lưu (null).
+  // Trong lúc chụp liên tục, ô ảnh giữ nguyên ảnh cũ ('' = trống); ngừng chụp thì ô đi theo danh
+  // sách ảnh đã lưu (null). Không có ảnh bay vào ô (phiếu Phase 5b lần 8, mục 16.4: che khung ngắm
+  // lúc đang hướng dẫn).
   const [heldThumb, setHeldThumb] = useState<string | null>(null);
   const lastPhoto = heldThumb === null ? savedPhoto : heldThumb || null;
-  /** Ảnh đang bay từ khung ngắm vào ô ảnh vừa chụp. */
-  const [flying, setFlying] = useState<string | null>(null);
   const countdownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Kiểm tra bố cục (Phase 5a): chụp lặng một ảnh khi chạm, nhận xét trên khung ngắm.
-  const check = useLayoutCheck();
-  const checkable = CHECKABLE(technique);
 
   // ---- Bố cục (design.md §6.1): thanh trên, khung ngắm, zoom, hàng chụp ----
   const barTop = insets.top + space[2];
@@ -381,7 +401,7 @@ function CameraBody() {
 
   /** Đổi camera thật sự. Gọi qua `switchCamera` (đợi ảnh đang chụp xong, phiếu Phase 4 mục 15.8). */
   const flipCamera = () => {
-    check.cancel();
+    const wasGuiding = guide.stop();
     // Camera đang dựng lại: không cho chụp tới khi báo sẵn sàng (có hạn chờ phòng khi không báo).
     readyRef.current = false;
     setReady(false);
@@ -390,10 +410,16 @@ function CameraBody() {
       readyRef.current = true;
       setReady(true);
     }, cameraUi.switchReadyMs);
-    setFacing((f) => (f === 'back' ? 'front' : 'back'));
+    const next = facingRef.current === 'back' ? 'front' : 'back';
+    facingRef.current = next;
+    setFacing(next);
     setLenses([]);
     factor.set(1);
     settle.set(settle.get() + 1);
+    // Đang hướng dẫn (người dùng chưa dừng): chạy lại trên camera mới, mọi bố cục; Selfie / Góc thấp
+    // thì cả khi vừa đổi sang đúng camera. Vòng hướng dẫn đợi camera mới sẵn sàng rồi mới chụp kiểm tra.
+    const tech = useCameraStore.getState().technique;
+    if (guideAfterFlip(tech, next === 'front', wasGuiding)) guideFor(tech, next);
   };
   const onCameraReady = () => {
     if (readyFallback.current) clearTimeout(readyFallback.current);
@@ -417,8 +443,11 @@ function CameraBody() {
     opacity: withTiming(dragging.get() ? 1 : 0, { duration: motion.in, easing: ease }),
   }));
 
-  // ---- Kiểm tra bố cục (Phase 5a): chụp lặng một ảnh khi chạm, nhận xét trên khung ngắm ----
+  // ---- Nút cạnh cụm zoom: dừng / chạy lại hướng dẫn liên tục ----
   const [downloading, setDownloading] = useState(false);
+  // Đã có bộ tách người (đọc lại mỗi lần quay về Camera và sau khi tải xong).
+  const [packReady, setPackReady] = useState(() => isPackReady(POSE_PACK));
+  useFocusEffect(useCallback(() => setPackReady(isPackReady(POSE_PACK)), []));
   // Thước zoom đang mở (330 px) thì đè lên chỗ nút: nút mờ đi, cũng mờ khi đang kéo pose.
   const zoomOpen = useSharedValue(false);
   const checkStyle = useAnimatedStyle(() => ({
@@ -427,20 +456,6 @@ function CameraBody() {
       easing: ease,
     }),
   }));
-
-  const startCheck = () => {
-    const cam = cameraRef.current;
-    if (!cam || !readyRef.current || countdown != null) return;
-    const b = burst.current;
-    if (b.capturing || b.switchPending) return;
-    haptic.select();
-    check.run(
-      cam,
-      { ...frame, x: frame.x - preview.x, y: frame.y - preview.y },
-      { width: preview.width, height: preview.height },
-      technique,
-    );
-  };
 
   const mbOf = (p: typeof POSE_PACK) => (packBytes(p) / 1e6).toFixed(1).replace('.', ',');
   /** Tải một gói rồi chạy tiếp `then`; lỗi thì báo `failed`. */
@@ -454,75 +469,137 @@ function CameraBody() {
     } finally {
       setDownloading(false);
     }
+    setPackReady(isPackReady(POSE_PACK));
     then();
   };
 
-  /**
-   * Đường chân trời: có gói trời thì tìm chân trời đúng hơn (Phase 5a). Chưa có thì hỏi tải, hoặc
-   * kiểm tra ngay chỉ bằng đường thẳng.
-   */
-  const checkWithSky = () => {
-    if (technique !== 'horizon' || isPackReady(SKY_PACK)) {
-      startCheck();
+  const onCheck = () => {
+    // Đang hướng dẫn liên tục: nút là nút dừng (design.md §6.15).
+    if (guide.active) {
+      guide.stop(true);
+      haptic.snap();
       return;
     }
-    const c = t.composition.check;
-    Alert.alert(c.needSkyTitle, c.needSky(mbOf(SKY_PACK)), [
-      { text: c.skipSky, style: 'cancel', onPress: startCheck },
-      { text: c.downloadSky, onPress: () => fetchPack(SKY_PACK, c.downloadSkyFailed, startCheck) },
-    ]);
-  };
-
-  const onCheck = () => {
-    if (check.busy || downloading) return;
+    if (downloading) return;
+    // Cầm ngang: ảnh nằm nghiêng, chưa kiểm tra được (viên "Cầm máy dọc" đang hiện).
+    if (sideways) return;
+    // Sai camera (Góc thấp trên camera trước, Selfie trên camera sau): không làm gì, không rung,
+    // không hỏi tải gói; viên gợi ý đang nhắc đổi camera.
+    if (!cameraFits(technique, facingRef.current === 'front')) return;
+    // Nút là phím tắt chạy lại hướng dẫn (phiếu Phase 5b lần 1: đạt rồi muốn hướng dẫn lại thì
+    // không phải tắt bố cục rồi bật lại).
     if (isPackReady(POSE_PACK)) {
-      checkWithSky();
+      restartGuide();
       return;
     }
     // Chưa có bộ tách người: hỏi trước, không tự tải (tốn dung lượng mạng).
     const c = t.composition.check;
     Alert.alert(c.needPackTitle, c.needPack(mbOf(POSE_PACK)), [
       { text: t.common.cancel, style: 'cancel' },
-      { text: c.download, onPress: () => fetchPack(POSE_PACK, c.downloadFailed, checkWithSky) },
+      { text: c.download, onPress: () => fetchPack(POSE_PACK, c.downloadFailed, restartGuide) },
     ]);
   };
+
+  // ---- Hướng dẫn liên tục (Phase 5b, business-flow §6.10) ----
+  const guide = useLiveGuide(() => {
+    const b = burst.current;
+    return {
+      cam: cameraRef.current,
+      free: readyRef.current && !b.capturing && !b.switchPending && countdownRef.current == null,
+      frame: { ...frame, x: frame.x - preview.x, y: frame.y - preview.y },
+      preview: { width: preview.width, height: preview.height },
+      front: facing === 'front',
+      flip: facing === 'front' && !frontMirror,
+      paused: sidewaysRef.current,
+      turn: turnRef.current,
+    };
+  });
+  // Cách cầm máy (phiếu Phase 5b lần 17, 18). Cầm ngang: `landscapeOk` (camera sau) dùng khung
+  // ngang, vẽ trong `Turned`; bố cục khác (và lộn ngược) báo "Cầm máy dọc", tạm dừng hướng dẫn.
+  // Ảnh lưu và thước cân bằng theo cách cầm với mọi bố cục.
+  const hold = useHold();
+  const holdTurn: Turn = hold === 90 || hold === -90 ? hold : 0;
+  const turn: Turn = holdTurn !== 0 && landscapeOk(technique) && facing === 'back' ? holdTurn : 0;
+  const sideways = hold !== 0 && technique !== 'off' && turn === 0;
+  const sidewaysRef = useRef(sideways);
+  const turnRef = useRef(turn);
+  const holdTurnRef = useRef(holdTurn);
+  useEffect(() => {
+    sidewaysRef.current = sideways;
+    turnRef.current = turn;
+    holdTurnRef.current = holdTurn;
+  }, [sideways, turn, holdTurn]);
+  const countdownRef = useRef<number | null>(null);
+  useEffect(() => {
+    countdownRef.current = countdown;
+  }, [countdown]);
+
+  /**
+   * Bắt đầu (hoặc dừng) hướng dẫn cho bố cục vừa chọn. Chưa có bộ tách người: chỉ lớp kẻ (và viên
+   * cảm biến). Sai camera (Góc thấp trên camera trước, Selfie trên camera sau): không chạy.
+   */
+  const guideFor = (main: TechniqueId, cam: 'back' | 'front' = facingRef.current) => {
+    if (!isGuidedMain(main) || !isPackReady(POSE_PACK) || !cameraFits(main, cam === 'front')) {
+      guide.stop();
+      return;
+    }
+    guide.start({ main });
+  };
+
+  /** Bố cục đang bật có hướng dẫn liên tục (mọi bố cục trừ Tắt và hai kiểu Lưới). */
+  const guided = isGuidedMain(technique);
+  // Bố cục đang bật đã có một lần hướng dẫn: viên hướng dẫn / viên kết thúc tắt thì dòng giới thiệu
+  // không hiện lại (đọc như một câu bảo mới), tới khi đổi bố cục (design.md §6.15).
+  const [guidedFor, setGuidedFor] = useState<TechniqueId | null>(null);
+  if (guide.view && guide.view.plan.main === technique) {
+    if (guidedFor !== technique) setGuidedFor(technique);
+  } else if (guidedFor !== null && guidedFor !== technique) setGuidedFor(null);
+  /** Nút Kiểm tra bố cục khi không hướng dẫn: chạy lại hướng dẫn của bố cục đang bật. */
+  const restartGuide = () => {
+    haptic.select();
+    guideFor(technique);
+  };
+
+  /**
+   * Chọn một bố cục (bảng Bố cục, "Chụp thử" của thẻ học): Selfie khi đang camera sau thì tự đổi sang
+   * camera trước, hướng dẫn bắt đầu khi đổi xong (`flipCamera`); còn lại bắt đầu hướng dẫn ngay.
+   */
+  const chooseTechnique = (k: TechniqueId) => {
+    store().setTechnique(k);
+    if (pickAction(k, facingRef.current === 'front') === 'switch') {
+      guide.stop();
+      switchCamera();
+      return;
+    }
+    guideFor(k);
+  };
+  // Quay về Camera sau "Chụp thử": làm như chọn trong bảng (bản mới nhất qua ref).
+  const chooseRef = useRef(chooseTechnique);
+  useEffect(() => {
+    chooseRef.current = chooseTechnique;
+  });
+  useFocusEffect(
+    useCallback(() => {
+      const k = takePick();
+      if (k) chooseRef.current(k);
+    }, []),
+  );
+
+  // Rời Camera: dừng hướng dẫn (bản mới nhất của stop qua ref).
+  const stopGuideRef = useRef(guide.stop);
+  useEffect(() => {
+    stopGuideRef.current = guide.stop;
+  });
+  useFocusEffect(useCallback(() => () => stopGuideRef.current(), []));
 
   // ---- Chụp ----
   const flashOpacity = useSharedValue(0);
   const flashStyle = useAnimatedStyle(() => ({ opacity: flashOpacity.get() }));
 
-  // Ảnh vừa chụp hiện đúng chỗ khung ngắm rồi thu nhỏ, trượt vào ô ảnh vừa chụp.
-  const fly = useSharedValue(0);
-  const thumbX = SIDE;
-  const thumbY = root.height - shutterBottom - size.shutter / 2 - size.thumb / 2;
-  const flyStyle = useAnimatedStyle(() => {
-    const t = fly.get();
-    const mix = (a: number, b: number) => a + (b - a) * t;
-    return {
-      left: mix(frame.x, thumbX),
-      top: mix(frame.y, thumbY),
-      width: mix(frame.width, size.thumb),
-      height: mix(frame.height, size.thumb),
-      borderRadius: mix(radius.xxl, 17),
-    };
-  });
-  const startFly = (uri: string) => {
-    setHeldThumb(uri);
-    setFlying(uri);
-    fly.set(0);
-    fly.set(
-      withTiming(1, { duration: cameraUi.flyMs, easing: easeIO }, (done) => {
-        if (!done) return;
-        scheduleOnRN(setFlying, null);
-        scheduleOnRN(setHeldThumb, null);
-      }),
-    );
-  };
-
   // ---- Chụp liên tục (góp ý Phase 4): mỗi lần bấm là một lần chớp màn và một ảnh. ----
   // Bấm lại được ngay khi camera chụp xong (camera chỉ chụp một ảnh mỗi lúc); cắt và lưu album
   // chạy nền theo hàng đợi, từng ảnh một để không giữ nhiều ảnh lớn trong bộ nhớ. Ngừng bấm thì
-  // ảnh mới nhất bay vào ô ảnh vừa chụp.
+  // ô ảnh vừa chụp hiện ảnh mới nhất.
   // Bấm trong lúc camera đang chụp: chỉ nhớ MỘT lần bấm, và bỏ nếu camera xong muộn hơn
   // `burstTapTtlMs` (phiếu mục 15.5: không để camera còn chớp sau khi đã ngừng bấm, lúc người
   // dùng có thể đã đưa máy đi chỗ khác).
@@ -538,27 +615,24 @@ function CameraBody() {
       frame: Rect;
       preview: { width: number; height: number };
       technique: TechniqueId;
+      turn: Turn;
     }[],
     saving: false,
-    /** Ảnh mới nhất đã lưu trong đợt chụp này, sẽ bay vào ô. */
+    /** Ảnh mới nhất đã lưu trong đợt chụp này. */
     last: null as string | null,
     failed: 0,
     settle: null as ReturnType<typeof setTimeout> | null,
   });
 
-  /** Hết bấm, hết chụp, hết lưu thì kết thúc đợt: ảnh bay vào ô, báo lỗi (nếu có) một lần. */
+  /** Hết bấm, hết chụp, hết lưu thì kết thúc đợt: ô hiện ảnh mới, báo lỗi (nếu có) một lần. */
   const settleBurst = () => {
     const b = burst.current;
     if (b.settle) clearTimeout(b.settle);
     b.settle = setTimeout(() => {
       b.settle = null;
       if (b.tapAt != null || b.capturing || b.saving || b.queue.length) return;
-      if (b.last) {
-        startFly(b.last);
-        haptic.saved();
-      } else {
-        setHeldThumb(null);
-      }
+      if (b.last) haptic.saved();
+      setHeldThumb(null);
       b.last = null;
       if (b.failed) {
         b.failed = 0;
@@ -575,7 +649,7 @@ function CameraBody() {
       const job = b.queue.shift()!;
       try {
         // Khung ngắm tính trong hệ của màn xem trước (previewRect).
-        const out = await cropToFrame(job.pic, job.frame, job.preview);
+        const out = await cropToFrame(job.pic, job.frame, job.preview, job.turn);
         if (out.uri !== job.pic.uri) deleteTemp(job.pic.uri);
         const assetId = await saveToAlbum(out.uri);
         useSessionPhotos.getState().add({ ...out, assetId, technique: job.technique });
@@ -603,8 +677,8 @@ function CameraBody() {
     if (b.capturing) return;
     b.capturing = true;
     for (;;) {
-      // Camera chỉ chụp một ảnh mỗi lúc: đợi lần chụp lặng của Kiểm tra bố cục (nếu có).
-      await check.settled();
+      // Camera chỉ chụp một ảnh mỗi lúc: đợi lần chụp lặng của hướng dẫn (nếu có).
+      await guide.settled();
       const cam = cameraRef.current;
       if (!cam || !readyRef.current || b.switchPending) break;
       haptic.capture();
@@ -622,6 +696,7 @@ function CameraBody() {
           preview: { width: preview.width, height: preview.height },
           // Kỹ thuật lúc bấm, không phải lúc lưu xong (chụp liên tục rồi đổi kỹ thuật).
           technique: useCameraStore.getState().technique,
+          turn: holdTurnRef.current,
         });
         saveQueue();
       } catch {
@@ -645,8 +720,6 @@ function CameraBody() {
   const shoot = () => {
     const b = burst.current;
     if (!readyRef.current || b.switchPending) return;
-    // Đang kiểm tra bố cục mà bấm chụp: chụp ngay, bỏ lần kiểm tra (business-flow §6.4).
-    check.cancel();
     // Giới hạn số ảnh chờ lưu: tránh nóng máy và đầy bộ nhớ khi bấm liên tục lâu.
     if (b.queue.length >= cameraUi.burstMaxPending) return;
     if (!b.capturing && !b.saving && !b.queue.length && !b.settle) {
@@ -714,6 +787,8 @@ function CameraBody() {
 
   // ---- Giao diện ----
   const frameBox = { left: frame.x, top: frame.y, width: frame.width, height: frame.height };
+  /** Đáy viên gợi ý không xuống dưới mép trên cụm zoom. */
+  const hintBottom = root.height - zoomBottom - zoomControlHeight - space[2];
 
   return (
     <View
@@ -740,8 +815,23 @@ function CameraBody() {
       {root.height > 0 && (
         <>
           <FrameMask frame={frame} root={root} />
-          <CompositionGuide frame={frame} technique={technique} anchor={anchorN} />
-          {levelOn && <LevelGuide frame={frame} />}
+          <Turned frame={frame} turn={turn}>
+            {(f) => (
+              <CompositionGuide
+                frame={f}
+                technique={technique}
+                anchor={turn ? null : anchorN}
+                focus={sideways ? null : (guide.view?.state.current?.target ?? null)}
+                focusBand={guide.view?.state.current ? bandOf(guide.view.state.current) : 0}
+                focusOk={guide.view?.state.holding ?? false}
+              />
+            )}
+          </Turned>
+          {levelOn && (
+            <Turned frame={frame} turn={holdTurn} spin={false}>
+              {(f) => <LevelGuide frame={f} turn={holdTurn} />}
+            </Turned>
+          )}
 
           {/* Vùng nhận cử chỉ phủ cả màn hình, nằm dưới các nút. Pose là lớp trên cùng của
               ảnh (trên cả vùng tối ngoài khung) nhưng dưới các nút (góp ý Phase 2). */}
@@ -777,27 +867,41 @@ function CameraBody() {
             </View>
           )}
 
-          {check.result && checkable ? (
-            <CheckOverlay
-              frame={frame}
-              result={check.result}
-              flip={facing === 'front' && !frontMirror}
-              maxBottom={root.height - zoomBottom - zoomControlHeight - space[2]}
-            />
+          {sideways ? (
+            <HoldPortraitPill frame={frame} hold={hold} />
           ) : (
-            <CompositionHint
-              frame={frame}
-              technique={technique}
-              front={facing === 'front'}
-              maxBottom={root.height - zoomBottom - zoomControlHeight - space[2]}
-            />
+            <Turned frame={frame} turn={turn}>
+              {(f) => {
+                // Cầm ngang: đáy viên ở đáy khung ngang (không có nút đè lên).
+                const bottom = turn ? f.height : hintBottom;
+                return guide.view ? (
+                  <GuideOverlay frame={f} view={guide.view} maxBottom={bottom} />
+                ) : guide.end ? (
+                  <GuideEndPill frame={f} end={guide.end} maxBottom={bottom} />
+                ) : (
+                  <CompositionHint
+                    frame={f}
+                    technique={technique}
+                    front={facing === 'front'}
+                    maxBottom={bottom}
+                    turn={turn}
+                    angles={!packReady}
+                    intro={guidedFor !== technique}
+                  />
+                );
+              }}
+            </Turned>
           )}
           {offNotice && technique === 'off' && (
-            <HintPill
-              frame={frame}
-              maxBottom={root.height - zoomBottom - zoomControlHeight - space[2]}
-              text={t.composition.turnedOff}
-            />
+            <Turned frame={frame} turn={holdTurn}>
+              {(f) => (
+                <HintPill
+                  frame={f}
+                  maxBottom={holdTurn ? f.height : hintBottom}
+                  text={t.composition.turnedOff}
+                />
+              )}
+            </Turned>
           )}
 
           {/* Cột công cụ pose: dọc, kéo được, nằm trong khung ngắm (design.md §6.1). */}
@@ -838,8 +942,9 @@ function CameraBody() {
         <ZoomControl factor={factor} settle={settle} min={zoomMin} expanded={zoomOpen} />
       </Animated.View>
 
-      {/* Kiểm tra bố cục: ngay bên phải cụm zoom, chỉ khi đang bật một kỹ thuật (Phase 5a). */}
-      {checkable && (
+      {/* Nút hướng dẫn: ngay bên phải cụm zoom, khi đang bật một bố cục có hướng dẫn; là nút dừng
+          khi đang hướng dẫn liên tục (Phase 5b). */}
+      {(guided || guide.active) && (
         <Animated.View
           pointerEvents="box-none"
           style={[
@@ -853,28 +958,24 @@ function CameraBody() {
         >
           <PressableScale
             accessibilityRole="button"
-            accessibilityLabel={check.busy ? t.composition.check.running : t.composition.check.button}
-            accessibilityState={{ busy: check.busy || downloading }}
+            accessibilityLabel={guide.active ? t.composition.guide.stop : t.composition.guide.restart}
+            accessibilityState={{ busy: downloading }}
             hitSlop={4}
             onPress={onCheck}
-            style={styles.check}
+            style={[styles.check, guide.active && styles.checkOn]}
           >
-            {check.busy || downloading ? (
+            {!sideways && guide.view?.state.deadline != null && (
+              <GraceRing deadline={guide.view.state.deadline} />
+            )}
+            {guide.active ? (
+              <ScanSearch size={size.icon} strokeWidth={2} color={color.accentInk} />
+            ) : downloading ? (
               <ActivityIndicator size="small" color={color.camInk} />
             ) : (
               <ScanSearch size={size.icon} strokeWidth={2} color={color.camInk} />
             )}
           </PressableScale>
         </Animated.View>
-      )}
-
-      {flying && (
-        <Animated.Image
-          source={{ uri: flying }}
-          resizeMode="cover"
-          pointerEvents="none"
-          style={[styles.abs, styles.flying, flyStyle]}
-        />
       )}
 
       {/* Hàng chụp: ảnh vừa chụp · nút chụp · đổi camera. */}
@@ -923,10 +1024,10 @@ function CameraBody() {
         onSettings={() => router.push('/settings')}
         onComposition={() => {
           setToolsOpen(false);
-          check.cancel();
           // Đang bật: chạm là tắt nhanh; đang tắt: mở bảng chọn (phiếu Phase 5 lần 7).
           if (technique !== 'off') {
-            store().setTechnique('off');
+            store().clearComposition();
+            guide.stop();
             haptic.snap();
             showOffNotice();
           } else {
@@ -940,9 +1041,8 @@ function CameraBody() {
         value={technique}
         bottomInset={insets.bottom}
         onChange={(k) => {
-          check.cancel();
-          store().setTechnique(k);
           setCompositionOpen(false);
+          chooseTechnique(k);
         }}
         onClose={() => setCompositionOpen(false)}
         onLearn={() => {
@@ -979,6 +1079,40 @@ function FrameMask({ frame, root }: { frame: Rect; root: { width: number; height
   );
 }
 
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const RING = size.iconButton + 6;
+const RING_R = (RING - 2) / 2;
+const RING_C = 2 * Math.PI * RING_R;
+
+/**
+ * Vòng quanh nút Kiểm tra bố cục trong 10 s cuối (sau lần nhắc thứ 5, design.md §6.15): giảm dần
+ * tới lúc hướng dẫn dừng.
+ */
+function GraceRing({ deadline }: { deadline: number }) {
+  const p = useSharedValue(1);
+  useEffect(() => {
+    const left = Math.max(0, deadline - Date.now());
+    p.set(Math.min(1, left / compositionUi.guideGraceMs));
+    p.set(withTiming(0, { duration: left }));
+  }, [deadline, p]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: RING_C * (1 - p.get()) }));
+  return (
+    <Svg width={RING} height={RING} style={styles.ring} pointerEvents="none">
+      <AnimatedCircle
+        cx={RING / 2}
+        cy={RING / 2}
+        r={RING_R}
+        stroke={color.camInk}
+        strokeWidth={2}
+        fill="none"
+        strokeDasharray={[RING_C, RING_C]}
+        animatedProps={props}
+        transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+      />
+    </Svg>
+  );
+}
+
 const TRASH_LABEL_H = 28;
 
 /** Vùng xóa (design.md §6.3): ngón tay vào thì vòng đỏ, nền đỏ nhạt và phóng nhẹ. */
@@ -1012,7 +1146,6 @@ const styles = StyleSheet.create({
   ink: { color: color.camInk },
   mask: { position: 'absolute', borderColor: color.camBg },
   shutterFlash: { backgroundColor: color.shutterFlash },
-  flying: { borderWidth: 2, borderColor: color.camInk, overflow: 'hidden' },
   zoomRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   checkWrap: { position: 'absolute' },
   check: {
@@ -1023,6 +1156,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  checkOn: { backgroundColor: color.camAccent },
+  ring: { position: 'absolute', left: -3, top: -3 },
   shutterRow: {
     position: 'absolute',
     left: SIDE,
