@@ -62,7 +62,14 @@ export default function LessonScreen() {
       <Animated.View style={[styles.root, { paddingTop: insets.top }, swipe.style]}>
         <StatusBar style="light" />
         <FlowHeader title={t.lessons.tab} onBack={goBack} />
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}>
+        {/* Có nút đáy thì nút nằm trên dải nền riêng, nội dung cuộn dừng trên dải: chữ nguồn
+            không lọt ra dưới nút, dòng cuối cuộn lên hết. */}
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: tryTechnique ? space[6] : insets.bottom + space[6] },
+          ]}
+        >
           <Text accessibilityRole="header" style={[type.title, styles.ink, styles.title]}>
             {item.name}
           </Text>
@@ -105,7 +112,7 @@ export default function LessonScreen() {
           </View>
         </ScrollView>
         {tryTechnique && (
-          <View style={[styles.bottom, { bottom: insets.bottom + space[4] }]}>
+          <View style={[styles.bottom, { paddingBottom: insets.bottom + space[4] }]}>
             <Button
               label={t.lessons.tryIt}
               icon={Camera}
@@ -133,7 +140,7 @@ const styles = StyleSheet.create({
   para: { gap: 6 },
   sources: { paddingHorizontal: space[1], gap: space[2] },
   source: { gap: 2 },
-  bottom: { position: 'absolute', left: size.edge, right: size.edge },
+  bottom: { paddingHorizontal: size.edge, paddingTop: space[3], backgroundColor: color.bg },
   ink: { color: color.ink },
   muted: { color: color.muted },
   accent: { color: color.accent },

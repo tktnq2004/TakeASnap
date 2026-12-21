@@ -1,6 +1,6 @@
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import { color, size, type } from '@/ui/tokens';
+import { color, size, space, type } from '@/ui/tokens';
 
 type Props = { label: string; value: boolean; onChange: (v: boolean) => void };
 
@@ -34,8 +34,9 @@ const styles = StyleSheet.create({
   row: {
     minHeight: size.tap,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: space[2],
   },
-  label: { color: color.ink },
+  // Như nhãn Slider: chiếm hết chỗ còn lại để Android không đo hụt rồi cắt chữ cuối.
+  label: { flex: 1, color: color.ink },
 });

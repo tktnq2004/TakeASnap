@@ -1,5 +1,7 @@
 # SnapShot
 
+**Tiếng Việt** · [English](README.en.md)
+
 > iOS and Android camera app for people who don't know how to pose: turn any photo into a pose to follow on the camera, and get live composition guidance while you shoot.
 > Solo portfolio project in React Native and Expo. All image processing runs on the phone; photos never leave it.
 

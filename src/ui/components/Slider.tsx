@@ -148,9 +148,12 @@ export function Slider({ label, value, min, max, step = 0, format, onChangeEnd, 
 const styles = StyleSheet.create({
   root: { gap: space[1] },
   compact: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { color: color.ink },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  // Nhãn chiếm hết chỗ còn lại: để Android tự đo bề rộng chữ thì đo hụt vài px với Nunito,
+  // chữ cuối xuống dòng rồi bị cắt ("Độ dày" chỉ còn "Độ"). Chữ to thì xuống dòng, không cắt.
+  label: { flex: 1, color: color.ink },
   pill: {
+    flexShrink: 0,
     minHeight: 26,
     paddingHorizontal: space[3] - 2,
     borderRadius: radius.full,
