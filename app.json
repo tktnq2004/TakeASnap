@@ -14,7 +14,8 @@
         "NSCameraUsageDescription": "SnapShot cần camera để chụp theo pose.",
         "NSPhotoLibraryUsageDescription": "SnapShot cần đọc ảnh để lấy dáng từ ảnh của bạn.",
         "NSPhotoLibraryAddUsageDescription": "SnapShot cần quyền lưu ảnh vào album SnapShot."
-      }
+      },
+      "bundleIdentifier": "com.tktnq2004.snapshot"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +23,8 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.tktnq2004.snapshot"
     },
     "plugins": [
       "expo-router",
@@ -37,13 +39,20 @@
           "imageWidth": 220,
           "backgroundColor": "#05070D"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9cd88fbe-57a1-439f-9ddc-b215e960f87a"
+      }
+    },
+    "owner": "tktnq2004"
   }
 }

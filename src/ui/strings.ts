@@ -479,7 +479,8 @@ export const t = {
     deletePackConfirm: 'Xóa bộ tách người khỏi máy? Lần tạo pose sau sẽ tải lại, cần có mạng.',
     version: 'Phiên bản',
     sampleSource: 'Nguồn ảnh mẫu',
-    sampleSourceBody: '32 ảnh pose mẫu dùng cho mục đích portfolio, phi thương mại.',
+    sampleSourceBody:
+      '32 ảnh pose mẫu lấy từ Pexels, dùng theo giấy phép miễn phí của Pexels. Tên tác giả từng ảnh ghi trong mã nguồn của app.',
     modelLicense: 'Giấy phép model',
     modelLicenseBody:
       'MediaPipe của Google (giấy phép Apache 2.0) dùng để tách người, tìm nét mặt và khung xương. Model tải thẳng từ nguồn gốc khi cần, không phát hành lại.',

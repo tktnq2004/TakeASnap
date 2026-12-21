@@ -227,8 +227,8 @@ Lần đầu tạo pose từ ảnh trong máy hoặc dùng hướng dẫn bố c
 
 ## Nguồn và license
 
-Đồ án portfolio, phi thương mại.
-- 32 ảnh pose mẫu trong `assets/poses/source/` (5 nhóm, nhóm Selfie cho camera trước): dùng cho mục đích portfolio.
+Đồ án portfolio, phi thương mại. [Chính sách quyền riêng tư](docs/privacy.md).
+- 32 ảnh pose mẫu trong `assets/poses/source/` (5 nhóm, nhóm Selfie cho camera trước): ảnh từ Pexels, dùng theo [Pexels License](https://www.pexels.com/license/) (miễn phí, kể cả thương mại). Tác giả và trang gốc từng ảnh: [assets/poses/CREDITS.md](assets/poses/CREDITS.md).
 - MediaPipe của Google (Apache 2.0) cho tách người, nét mặt và khung xương; model tải thẳng từ CDN gốc, không nằm trong repo.
 - Ảnh chụp màn hình trong README chụp trên Android emulator, cảnh phòng là camera ảo của emulator.
 - Thư viện bên thứ ba khác: ghi đầy đủ ở Phase 6.

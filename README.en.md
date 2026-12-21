@@ -229,8 +229,8 @@ Suggested order: business-flow → roadmap → design.
 
 ## Sources and licence
 
-Portfolio project, non-commercial.
-- 32 sample pose photos in `assets/poses/source/` (5 groups, the Selfie group for the front camera): used for portfolio purposes.
+Portfolio project, non-commercial. [Privacy policy](docs/privacy.md).
+- 32 sample pose photos in `assets/poses/source/` (5 groups, the Selfie group for the front camera): photos from Pexels, used under the [Pexels License](https://www.pexels.com/license/) (free, commercial use included). Photographer and source page for each photo: [assets/poses/CREDITS.md](assets/poses/CREDITS.md).
 - Google MediaPipe (Apache 2.0) for person segmentation, facial features and body joints; models are downloaded from the original CDN and are not in the repo.
 - README screenshots were taken on an Android emulator; the room is the emulator's virtual camera scene.
 - Other third-party libraries: full credits in Phase 6.
