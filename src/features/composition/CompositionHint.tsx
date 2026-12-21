@@ -52,6 +52,7 @@ export function CompositionHint({
   maxBottom,
   turn = 0,
   angles = true,
+  intro: introAllowed = true,
 }: {
   frame: Rect;
   technique: TechniqueId;
@@ -61,6 +62,11 @@ export function CompositionHint({
    * viên này chỉ còn sai camera và máy nghiêng (không ra "Đạt" lần thứ hai).
    */
   angles?: boolean;
+  /**
+   * Dòng giới thiệu khi vừa chọn kỹ thuật. False khi kỹ thuật này đã có một lần hướng dẫn liên tục:
+   * viên gắn lại sau viên kết thúc thì dòng giới thiệu đọc như một câu bảo mới.
+   */
+  intro?: boolean;
   /** Cầm ngang (vẽ trong `Turned`): máy thẳng là đỉnh máy nằm ngang. */
   turn?: Turn;
   /** Đáy viên gợi ý không xuống dưới chỗ này (mép trên cụm zoom): khung 9:16 tràn ra sau các
@@ -141,9 +147,10 @@ export function CompositionHint({
     const id = setTimeout(() => setExpired(true), compositionUi.introMs);
     return () => clearTimeout(id);
   }, [technique]);
-  const intro = expired
-    ? null
-    : ((t.composition.intro as Partial<Record<TechniqueId, string>>)[technique] ?? null);
+  const intro =
+    expired || !introAllowed
+      ? null
+      : ((t.composition.intro as Partial<Record<TechniqueId, string>>)[technique] ?? null);
 
   if (technique === 'off') return null;
 

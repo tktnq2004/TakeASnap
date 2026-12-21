@@ -19,6 +19,7 @@ import {
   visible,
 } from 'composition-critic';
 
+import { SENSOR_ASPECT } from '@/features/camera/frame';
 import { t } from '@/ui/strings';
 import { compositionUi } from '@/ui/tokens';
 
@@ -404,8 +405,11 @@ function mainChecks(
       // Mặt ra ngoài khung (đỉnh đầu, cằm, hai bên đoán từ mắt): cùng luật dòng "mặt bị cắt" của
       // nhận xét sau khi chụp (composition-critic `faceOut`). `measure` đã bỏ lượt không đo được.
       const out = faceOut(f) ?? 1;
-      // Khoảng hai mắt theo bề ngang khung: mặt to quá là máy gần quá, mặt méo.
-      const eyes = (eyeSpan(f) ?? 0) / f.aspect;
+      // Khoảng hai mắt theo bề ngang cảm biến: mặt to quá là máy gần quá, mặt méo. Méo chỉ theo
+      // khoảng cách nên không đo theo khung (9:16 cắt còn 3/4 bề ngang cảm biến: theo khung thì
+      // phải duỗi xa hơn 1,33 lần, quá tầm tay). Khung hẹp hơn 3:4 giữ cả chiều cao cảm biến, bề
+      // ngang cảm biến là `SENSOR_ASPECT` × cao khung; khung rộng hơn (1:1) giữ cả bề ngang.
+      const eyes = (eyeSpan(f) ?? 0) / Math.max(f.aspect, SENSOR_ASPECT);
       return [
         check('selfieFace', out, 0, 'reach', { kind: 'frame' }),
         check('selfieSize', Math.max(0, eyes - GUIDE.selfieEyes), 0, 'reach', { kind: 'frame' }),
@@ -500,16 +504,20 @@ function lowBody(f: PhotoFeatures, pitch: number): Check {
     // Không thấy cổ chân thì `low` là mức phạt, không phải khoảng cách, nên không so với `room` được
     // (ngửa sẵn 30–35°: lùi mãi chân vẫn ở ngoài). Vùng người chạm mép dưới là chân bị cắt: trên đầu
     // còn nhiều chỗ thì ngửa ít lại. Không chạm mép dưới (chân bị che, khung xương hụt): lùi ra.
-    // Không biết còn phải ngửa bớt bao nhiêu nên chừa góc cho một lần quá tay (`lowTiltRoom`): mô phỏng
-    // người làm nhanh, chừa `lowTiltLess` thì "Ngửa ít lại" ↔ "Ngửa lên" rồi tự dừng.
+    // Vùng người chạm mép trái / phải: cổ chân có thể khuất ở mép bên, ngửa ít lại không đưa vào được,
+    // lùi ra (phiếu QA lần 22).
+    // Ngửa ít lại chỉ khi góc ngửa còn chỗ cho một lần quá tay (`lowTiltLess`, cả khi thấy lẫn không
+    // thấy cổ chân); không thì lùi ra (cũng đưa chân lên). Chừa ít hơn thì người xoay nhanh "Ngửa ít
+    // lại" ↔ "Ngửa lên" rồi tự dừng (mô phỏng QA lần 22).
+    const [bx0, , bx1, by1] = f.people[f.main]!.box;
     const hidden = LEGS.some(([ankle]) => !visible(j[ankle]));
-    const cutBelow = f.people[f.main]!.box[3] >= 1 - EDGE;
+    const cutBelow = by1 >= 1 - EDGE;
+    const atSide = bx0 <= EDGE || bx1 >= 1 - EDGE;
     const fits = hidden
-      ? cutBelow && room > GUIDE.lowTiltBlind
+      ? cutBelow && !atSide && room > GUIDE.lowTiltBlind
       : room > Math.max(low, GUIDE.lowRoom);
     if (low && !head && fits) {
-      const spare = hidden ? GUIDE.lowTiltRoom : GUIDE.lowTiltLess;
-      if (pitch >= SENSOR.lowMin + spare) action = 'tiltLess';
+      if (pitch >= SENSOR.lowMin + GUIDE.lowTiltLess) action = 'tiltLess';
     } else if (head && !low && gap > GUIDE.lowFeetGap) {
       if (pitch <= SENSOR.lowMax - GUIDE.lowTiltRoom) action = 'tiltMore';
     }
@@ -692,12 +700,16 @@ export const GUIDE = {
   lowFoot: 0.1,
   /**
    * Góc thấp: góc ngửa còn cách `SENSOR.lowMax` từ chừng này (độ) thì mới bảo ngửa máy lên thêm (để
-   * chừa chỗ cho một lần ngửa quá tay trước khi bước góc ngửa vỡ). Cũng là khoảng trên `SENSOR.lowMin`
-   * để bảo ngửa ít lại khi không thấy cổ chân. Chốt bằng mô phỏng.
+   * chừa chỗ cho một lần ngửa quá tay trước khi bước góc ngửa vỡ). Chốt bằng mô phỏng.
    */
   lowTiltRoom: 8,
-  /** Góc thấp: góc ngửa cao hơn `SENSOR.lowMin` từ chừng này (độ) thì mới bảo ngửa máy ít lại. */
-  lowTiltLess: 4,
+  /**
+   * Góc thấp: góc ngửa cao hơn `SENSOR.lowMin` từ chừng này (độ) thì mới bảo ngửa máy ít lại: chừa
+   * một lần xoay nhanh (8–12° mỗi lượt) mà bước góc ngửa không vỡ. Mô phỏng ảnh thật (QA lần 22),
+   * người xoay 12° mỗi lượt: chừa 4° (8° khi không thấy cổ chân) Đạt 68%, chừa 12° Đạt 80%; người
+   * làm chậm như cũ (97%).
+   */
+  lowTiltLess: 12,
   /**
    * Góc thấp, chân ra ngoài mép dưới mà không thấy cổ chân (không biết chân còn cách bao xa): trên đầu
    * còn trống hơn chừng này (phần khung) mới bảo ngửa máy ít lại. Chốt bằng dựng hình người 1,7 m.
@@ -711,8 +723,9 @@ export const GUIDE = {
    */
   lowRoom: 0.05,
   /**
-   * Selfie: khoảng hai mắt từ chừng này bề ngang khung là mặt to quá (máy gần, mặt méo). Chốt bằng
-   * mô phỏng `eval/sim/selfie.sim.ts`.
+   * Selfie: khoảng hai mắt từ chừng này bề ngang cảm biến (khung 3:4: bề ngang khung) là mặt to quá
+   * (máy gần, mặt méo), mọi tỉ lệ khung cùng một khoảng cách. Chốt bằng mô phỏng
+   * `eval/sim/selfie.sim.ts` (khung 3:4).
    */
   selfieEyes: 0.13,
 } as const;
@@ -738,6 +751,11 @@ export type GuideState = {
   /** Tiêu chí vừa đạt ở lượt này và lúc đạt (viên "Đạt: …" ngắn trước câu sau). */
   justPassed: CriterionId | null;
   passedAt: number;
+  /**
+   * Tiêu chí đã báo "Đạt: …" trong lần hướng dẫn này. Vỡ rồi đạt lại (Góc thấp tiến ↔ lùi) không báo
+   * và không rung lần nữa (QA lần 22: "Đạt: thấy cả người" 5 lần trong 24 s).
+   */
+  announced: CriterionId[];
   /** Số lượt mất người / mất đường liền. */
   lost: number;
   /** Cảnh không áp được (lượt đầu). */
@@ -770,6 +788,7 @@ export const initialGuide = (): GuideState => ({
   steps: [],
   justPassed: null,
   passedAt: -Infinity,
+  announced: [],
   lost: 0,
   missing: null,
   started: false,
@@ -928,9 +947,11 @@ export function step(
 
   const failing = checks.find((c) => !confirmed(c)) ?? null;
   const passed = checks.filter(confirmed).map((c) => c.id);
-  // Tiêu chí đang làm vừa được xác nhận: báo "Đạt: …" trước câu sau.
+  // Tiêu chí đang làm vừa được xác nhận lần đầu: báo "Đạt: …" trước câu sau. Đạt lại sau khi vỡ:
+  // chỉ câu sau (`announced`).
   const prevId = s.current?.id;
-  const fresh = prevId != null && !was.has(prevId) && passed.includes(prevId);
+  const fresh =
+    prevId != null && !was.has(prevId) && passed.includes(prevId) && !s.announced.includes(prevId);
   const base: GuideState = {
     ...s,
     started: true,
@@ -940,6 +961,7 @@ export function step(
     lost,
     justPassed: fresh ? prevId : s.justPassed,
     passedAt: fresh ? now : s.passedAt,
+    announced: fresh ? [...s.announced, prevId] : s.announced,
   };
   if (!failing) {
     return {

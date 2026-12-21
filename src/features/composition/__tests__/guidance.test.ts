@@ -538,6 +538,38 @@ describe('step: luật nhắc và dừng', () => {
     expect(now).toBeGreaterThan(GUIDE.graceMs);
   });
 
+  it('bước vỡ rồi đạt lại trong cùng lần hướng dẫn: không báo "Đạt: …" lần nữa (QA lần 22)', () => {
+    const a = (e: number): Check => ({
+      ...crit('thirdsColumn', e),
+      action: e > 0.05 ? 'back' : null,
+    });
+    const b = (e: number): Check => ({
+      ...crit('noJointCut', e),
+      action: e > 0.05 ? 'back' : null,
+    });
+    const ab = turn(a(0), b(0.2));
+    const ba = turn(a(0.2), b(0.2));
+    let r = run(initialGuide(), ab, 0);
+    r = run(r.state, ab, 1000);
+    // Lần đạt đầu: báo như cũ.
+    expect(r.event).toBe('passed');
+    expect(r.state.passedAt).toBe(1000);
+    // A vỡ (quay lại A), rồi đạt lại: chỉ câu của B, viên "Đạt" không hiện lại.
+    r = run(r.state, ba, 2000);
+    r = run(r.state, ba, 3000);
+    expect(r.state.current?.id).toBe('thirdsColumn');
+    r = run(r.state, ab, 4000);
+    r = run(r.state, ab, 5000);
+    expect(r.state.current?.id).toBe('noJointCut');
+    expect(r.event).toBe('instruct');
+    expect(r.state.passedAt).toBe(1000);
+    // Đạt hết vẫn báo "Đạt" cuối.
+    const done = turn(a(0), b(0));
+    r = run(r.state, done, 6000);
+    r = run(r.state, done, 7000);
+    expect(r.event).toBe('reached');
+  });
+
   describe('luật chống đổi qua lại: không dừng khi đang làm đúng (QA qa-guard.sim.ts)', () => {
     const c = (id: Check['id'], error: number, action: Check['action']): Check => ({
       id,

@@ -17,7 +17,7 @@ import {
 } from '../guidance';
 import { guideTilt, SENSOR, sensorHint } from '../sensor';
 import { requestPick, takePick } from '../pick';
-import { cameraFits, landscapeOk, pickAction } from '../techniques';
+import { cameraFits, guideAfterFlip, landscapeOk, pickAction } from '../techniques';
 
 const G = 9.81;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -107,6 +107,21 @@ describe('Góc thấp, Selfie có hướng dẫn liên tục', () => {
     // Góc thấp trên camera trước: không đổi camera, `guideFor` không chạy, viên nhắc đổi camera.
     expect(pickAction('low', true)).toBe('guide');
     expect(pickAction('thirds', false)).toBe('guide');
+  });
+
+  it('đổi camera: đang hướng dẫn thì chạy lại, mọi bố cục; Góc thấp / Selfie cả khi chưa chạy', () => {
+    // QA lần 22 (D6): 1/3, Ở giữa, Lấp đầy, Nhóm trước đây dừng hẳn khi đổi camera.
+    for (const t of ['thirds', 'center', 'fill', 'group'] as const) {
+      expect(guideAfterFlip(t, true, true)).toBe(true);
+      expect(guideAfterFlip(t, false, true)).toBe(true);
+      // Người dùng đã dừng, hoặc hướng dẫn đã kết thúc: không tự chạy.
+      expect(guideAfterFlip(t, true, false)).toBe(false);
+    }
+    expect(guideAfterFlip('selfie', true, false)).toBe(true);
+    expect(guideAfterFlip('low', false, false)).toBe(true);
+    // Sang camera sai với bố cục: không chạy.
+    expect(guideAfterFlip('low', true, true)).toBe(false);
+    expect(guideAfterFlip('selfie', false, true)).toBe(false);
   });
 
   it('Chụp thử từ thẻ học: Camera nhận bố cục một lần khi quay về', () => {
@@ -209,8 +224,20 @@ describe('measure Góc thấp: máy thẳng → góc ngửa → thấy cả ngư
       expect(at(roomy, 0.95, 32).action).toBe('back');
     });
 
-    it('góc ngửa đã gần lowMin → lùi ra, chừa chỗ hơn khi thấy cổ chân (GUIDE.lowTiltRoom)', () => {
-      const min = SENSOR.lowMin + GUIDE.lowTiltRoom;
+    it('vùng người chạm mép trái / phải (cổ chân khuất ở mép bên) → lùi ra', () => {
+      // Trên đầu còn nhiều chỗ nhưng ngửa ít lại không đưa cổ chân vào từ mép bên (QA lần 22, lỗi A).
+      for (const side of [0, 2] as const) {
+        const f = standing(roomy, 1.1, 0.03, FEET);
+        f.people[0]!.box[3] = 1;
+        f.people[0]!.box[side] = side ? 1 : 0;
+        const c = byId(measure(LOW, f, 0, false, undefined, false, 32), 'lowBody');
+        expect(c.action).toBe('back');
+        expect(text(c)).toBe('Lùi ra để thấy cả người');
+      }
+    });
+
+    it('góc ngửa đã gần lowMin → lùi ra, chừa một lần xoay nhanh như khi thấy cổ chân', () => {
+      const min = SENSOR.lowMin + GUIDE.lowTiltLess;
       expect(at(roomy, 1, min - 1).action).toBe('back');
       expect(at(roomy, 1, min).action).toBe('tiltLess');
     });
@@ -414,6 +441,24 @@ describe('measure Selfie: máy thẳng → góc máy → không cắt mặt → 
     expect(text(c, true)).toBe('Duỗi tay xa hơn để mặt không méo');
     const fine = face(0.5, 0.45, GUIDE.selfieEyes - 0.02);
     expect(byId(measure(SELFIE, fine, 0, true, undefined, false, -20), 'selfieSize').ok).toBe(true);
+  });
+
+  it('mặt không quá to: đo theo bề ngang cảm biến, mọi tỉ lệ khung cùng một khoảng cách', () => {
+    // Cùng một mặt (khoảng hai mắt `span` bề ngang cảm biến 3:4) trên ba khung: 9:16 giữ 3/4 bề
+    // ngang cảm biến (mắt cách xa hơn theo khung), 1:1 giữ cả bề ngang (bớt chiều cao).
+    const on = (aspect: number, span: number) => {
+      const keep = Math.min(1, aspect / (3 / 4));
+      const f = face(0.5, 0.45, span / keep);
+      return byId(measure(SELFIE, { ...f, aspect }, 0, true, undefined, false, -20), 'selfieSize');
+    };
+    for (const aspect of [3 / 4, 9 / 16, 1]) {
+      expect(on(aspect, GUIDE.selfieEyes - 0.02).ok).toBe(true);
+      const big = on(aspect, GUIDE.selfieEyes + 0.03);
+      expect(big.ok).toBe(false);
+      expect(big.error).toBeCloseTo(0.03);
+    }
+    // 9:16: theo khung thì mặt này đã quá to (0,12 / 0,75 = 0,16 bề ngang khung), giờ đạt.
+    expect(on(9 / 16, 0.12).ok).toBe(true);
   });
 
   it('không thấy rõ hai mắt: không tìm thấy người', () => {

@@ -82,6 +82,7 @@ import type { Pt } from '@/features/composition/guides';
 import { takePick } from '@/features/composition/pick';
 import {
   cameraFits,
+  guideAfterFlip,
   landscapeOk,
   pickAction,
   type TechniqueId,
@@ -400,7 +401,7 @@ function CameraBody() {
 
   /** Đổi camera thật sự. Gọi qua `switchCamera` (đợi ảnh đang chụp xong, phiếu Phase 4 mục 15.8). */
   const flipCamera = () => {
-    guide.stop();
+    const wasGuiding = guide.stop();
     // Camera đang dựng lại: không cho chụp tới khi báo sẵn sàng (có hạn chờ phòng khi không báo).
     readyRef.current = false;
     setReady(false);
@@ -415,12 +416,10 @@ function CameraBody() {
     setLenses([]);
     factor.set(1);
     settle.set(settle.get() + 1);
-    // Đổi sang đúng camera của bố cục đang bật (Selfie → trước, Góc thấp → sau): bắt đầu hướng
-    // dẫn. Vòng hướng dẫn đợi camera mới sẵn sàng rồi mới chụp kiểm tra.
+    // Đang hướng dẫn (người dùng chưa dừng): chạy lại trên camera mới, mọi bố cục; Selfie / Góc thấp
+    // thì cả khi vừa đổi sang đúng camera. Vòng hướng dẫn đợi camera mới sẵn sàng rồi mới chụp kiểm tra.
     const tech = useCameraStore.getState().technique;
-    if ((tech === 'low' || tech === 'selfie') && cameraFits(tech, next === 'front')) {
-      guideFor(tech, next);
-    }
+    if (guideAfterFlip(tech, next === 'front', wasGuiding)) guideFor(tech, next);
   };
   const onCameraReady = () => {
     if (readyFallback.current) clearTimeout(readyFallback.current);
@@ -484,9 +483,11 @@ function CameraBody() {
     if (downloading) return;
     // Cầm ngang: ảnh nằm nghiêng, chưa kiểm tra được (viên "Cầm máy dọc" đang hiện).
     if (sideways) return;
+    // Sai camera (Góc thấp trên camera trước, Selfie trên camera sau): không làm gì, không rung,
+    // không hỏi tải gói; viên gợi ý đang nhắc đổi camera.
+    if (!cameraFits(technique, facingRef.current === 'front')) return;
     // Nút là phím tắt chạy lại hướng dẫn (phiếu Phase 5b lần 1: đạt rồi muốn hướng dẫn lại thì
-    // không phải tắt bố cục rồi bật lại). Sai camera (Góc thấp trên camera trước): không chụp
-    // kiểm tra, viên gợi ý đang nhắc đổi camera.
+    // không phải tắt bố cục rồi bật lại).
     if (isPackReady(POSE_PACK)) {
       restartGuide();
       return;
@@ -547,6 +548,12 @@ function CameraBody() {
 
   /** Bố cục đang bật có hướng dẫn liên tục (mọi bố cục trừ Tắt và hai kiểu Lưới). */
   const guided = isGuidedMain(technique);
+  // Bố cục đang bật đã có một lần hướng dẫn: viên hướng dẫn / viên kết thúc tắt thì dòng giới thiệu
+  // không hiện lại (đọc như một câu bảo mới), tới khi đổi bố cục (design.md §6.15).
+  const [guidedFor, setGuidedFor] = useState<TechniqueId | null>(null);
+  if (guide.view && guide.view.plan.main === technique) {
+    if (guidedFor !== technique) setGuidedFor(technique);
+  } else if (guidedFor !== null && guidedFor !== technique) setGuidedFor(null);
   /** Nút Kiểm tra bố cục khi không hướng dẫn: chạy lại hướng dẫn của bố cục đang bật. */
   const restartGuide = () => {
     haptic.select();
@@ -879,6 +886,7 @@ function CameraBody() {
                     maxBottom={bottom}
                     turn={turn}
                     angles={!packReady}
+                    intro={guidedFor !== technique}
                   />
                 );
               }}

@@ -102,6 +102,8 @@ export function useLiveGuide(getContext: () => GuideContext) {
   const [view, setView] = useState<GuideView | null>(null);
   const [end, setEnd] = useState<GuideEnd | null>(null);
   const token = useRef(0);
+  /** Đang hướng dẫn (đọc được ngay, không đợi lần vẽ sau như `view`). */
+  const running = useRef(false);
   const endTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ctxRef = useRef(getContext);
   useEffect(() => {
@@ -222,6 +224,7 @@ export function useLiveGuide(getContext: () => GuideContext) {
           setView({ plan, state, snap, front: c.front });
           if (state.status !== 'running') {
             token.current++;
+            running.current = false;
             setView(null);
             showEnd({ state, plan });
             return;
@@ -236,18 +239,25 @@ export function useLiveGuide(getContext: () => GuideContext) {
   /** Bắt đầu (hoặc bắt đầu lại với bố cục mới). */
   const start = (plan: GuidePlan) => {
     const my = ++token.current;
+    running.current = true;
     if (endTimer.current) clearTimeout(endTimer.current);
     setEnd(null);
     setView({ plan, state: initialGuide(), snap: null, front: ctxRef.current().front });
     loop(my, plan);
   };
 
-  /** Dừng. `notice`: hiện viên "Đã dừng hướng dẫn" (người dùng chạm nút dừng). */
-  const stop = (notice = false) => {
-    if (token.current === 0 && !view) return;
+  /**
+   * Dừng. `notice`: hiện viên "Đã dừng hướng dẫn" (người dùng chạm nút dừng). Trả về true khi đang
+   * hướng dẫn (đổi camera giữa chừng thì chạy lại).
+   */
+  const stop = (notice = false): boolean => {
+    const was = running.current;
+    running.current = false;
+    if (token.current === 0 && !view) return was;
     token.current++;
     setView(null);
     if (notice) showEnd({ stopped: true });
+    return was;
   };
 
   return { view, end, active: view != null, start, stop, settled: snapshot.settled };
