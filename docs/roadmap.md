@@ -602,7 +602,7 @@ Không làm (trượt cổng hai lần, người dùng chọn dừng 2026-11-22)
 - [x] Góc thấp: ngửa sẵn nhiều mà chân ra ngoài hẳn thì nói "Ngửa máy ít lại để thấy cả chân" khi trên đầu còn nhiều chỗ (trước đó nói "Lùi ra", ở 30–35° lùi mãi không đạt)
 - [x] Nhận xét Selfie bỏ dòng "Thừa khoảng trên đầu" và "Mép ảnh cắt ngang khuỷu tay" (2026-12-21, composition-critic v0.15.0): số lần Đạt mà còn dòng chưa đạt giảm từ 43% còn 22% trong mô phỏng
 - [x] Sửa sau QA lần 20–22 (2026-12-21, phiếu lần 23): dòng giới thiệu không hiện lại sau khi bố cục đã có một lần hướng dẫn; tiêu chí vỡ rồi đạt lại trong cùng lần hướng dẫn không báo "Đạt: …" và không rung qua bước lần nữa; sai camera thì nút cạnh cụm zoom không làm gì; đổi camera lúc đang hướng dẫn thì chạy lại, mọi bố cục; Selfie "mặt không quá to" đo theo bề ngang cảm biến (9:16 cùng tầm tay như 3:4); Góc thấp cổ chân khuất ở mép bên thì "Lùi ra", chừa 12° trước khi bảo "Ngửa máy ít lại" (tay nhanh Đạt 67,9% → 80,2%, tự dừng 30,9% → 18,6%). Số đo ở business-flow §6.10
-- [ ] Phiếu lần 22, 23 trên điện thoại (Selfie và các dòng tự làm được). Góc thấp cần người đứng mẫu, người dùng chưa có: Claude ghi kết quả máy tính vào cột Ghi chú, người dùng chốt chất lượng gần đạt là đủ (2026-12-21)
+- [x] Phiếu lần 22, 23: người dùng không thử được trên điện thoại (2026-12-21); ô điện thoại để "—", Claude ghi kết quả máy tính vào cột Ghi chú. Người dùng chốt chất lượng gần đạt là đủ
 - [ ] Thử từng bố cục một (rồi Lấp đầy, Nhóm)
 - [ ] Đo thời gian mỗi lượt, độ nóng, pin trên iPhone, Android; phiếu `phase5b-test.md`
 
